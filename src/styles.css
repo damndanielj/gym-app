@@ -1,0 +1,37 @@
+/* Colori dell'app in un unico posto (variabili CSS) */
+:root {
+  --bg: #14100d;
+  --panel: #1d1713;
+  --card: #2a211b;
+  --line: #43362c;
+  --ink: #f6eee6;
+  --mute: #b9a898;
+  --accent: #ff4a3d;
+  --gold: #ffc83d;
+  color-scheme: dark;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body,
+#root {
+  height: 100%;
+  margin: 0;
+}
+
+body {
+  background: var(--bg);
+  color: var(--ink);
+  font: 16px/1.5 system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  /* evita lo zoom involontario con il doppio tocco sui pulsanti */
+  touch-action: manipulation;
+}
+
+h1 {
+  margin: 0;
+  font-size: 28px;
+  line-height: 1.1;
+}
