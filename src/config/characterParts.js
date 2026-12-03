@@ -24,7 +24,7 @@ export const PARTS = [
   { id: 'top', label: 'Maglia', names: ['top', 'shirt', 'jacket', 'gi', 'torso_cloth'], editable: true, default: '#1f4fd8' },
   { id: 'pants', label: 'Pantaloni', names: ['pants', 'trousers', 'legs_cloth'], editable: true, default: '#2a2d3a' },
   { id: 'sash', label: 'Cintura', names: ['sash', 'belt', 'obi'], editable: true, default: '#e3262f' },
-  { id: 'wristbands', label: 'Polsini', names: ['wristband', 'wrist', 'band'], editable: true, default: '#e3262f' },
+  { id: 'wristbands', label: 'Polsini', names: ['wristband', 'wrist', 'polsin'], editable: true, default: '#e3262f' },
   { id: 'shoes', label: 'Scarpe', names: ['shoes', 'shoe', 'boots', 'feet'], editable: true, default: '#151515' },
   // La pelle non si cambia dall'app, ma va riconosciuta per non scambiarla con altre parti.
   { id: 'skin', label: 'Pelle', names: ['skin', 'body', 'head', 'face'], editable: false, default: '#d9a07a' },
