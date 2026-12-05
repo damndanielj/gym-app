@@ -33,7 +33,7 @@ export default defineConfig({
       },
       workbox: {
         // file dell'app salvati sul telefono per aprirla velocemente anche offline
-        globPatterns: ['**/*.{js,css,html,png,svg,ico}'],
+        globPatterns: ['**/*.{js,css,html,png,svg,ico,webp}'],
         runtimeCaching: [
           {
             // il modello 3D si salva la prima volta che viene scaricato, poi si riusa

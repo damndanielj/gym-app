@@ -9,7 +9,7 @@ import { IconClose, IconPlus } from './Icons.jsx'
 import { WARDROBE } from '../config/wardrobe.js'
 import { PALETTE } from '../config/characterParts.js'
 
-export default function Customize({ colors, wardrobe, onColor, onWardrobe, onReset, onDone }) {
+export default function Customize({ colors, wardrobe, body, onColor, onWardrobe, onReset, onDone }) {
   const [sectionId, setSectionId] = useState(WARDROBE[0].id)
   const section = WARDROBE.find((s) => s.id === sectionId)
   const currentColor = colors[section.colorPart]
@@ -59,7 +59,8 @@ export default function Customize({ colors, wardrobe, onColor, onWardrobe, onRes
         </button>
       </header>
 
-      <Hero3D colors={colors} wardrobe={wardrobe} view="close" />
+      {/* la telecamera inquadra la parte che stai modificando (testa, busto, gambe, piedi…) */}
+      <Hero3D colors={colors} wardrobe={wardrobe} focus={sectionId} muscle={body.muscle} legendary={body.legendary} />
 
       <section className="sheet" aria-label="Personalizzazione">
         <div className="grabber" aria-hidden="true" />

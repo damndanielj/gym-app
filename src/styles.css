@@ -242,6 +242,8 @@ h2 {
 }
 
 .level {
+  color: inherit;
+  text-align: left;
   display: flex;
   align-items: center;
   gap: 10px;
@@ -252,12 +254,22 @@ h2 {
 }
 
 .level-ring {
-  width: 36px;
-  height: 36px;
+  /* anello che si riempie verso il prossimo livello (--p = gradi riempiti) */
+  width: 38px;
+  height: 38px;
   border-radius: 50%;
-  border: 3px solid var(--accent-text);
   display: grid;
   place-items: center;
+  background: conic-gradient(var(--accent-text) var(--p, 0deg), var(--track) 0);
+}
+
+.level-ring b {
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: var(--bg);
   font-weight: 800;
 }
 
@@ -294,7 +306,7 @@ h2 {
 
 /* Nuvoletta del pensiero */
 .thought {
-  top: calc(130px + env(safe-area-inset-top));
+  top: calc(158px + env(safe-area-inset-top)); /* staccata dal titolo */
   left: 50%;
   transform: translateX(-50%);
   width: min(300px, calc(100% - 96px));
@@ -406,8 +418,15 @@ h2 {
 
 .today strong {
   display: block;
-  font-size: 19px;
+  font-size: 18px;
   line-height: 1.25;
+}
+
+/* elenco esercizi su una riga, con i puntini se è troppo lungo */
+.today .today-list {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 .today button {
@@ -769,6 +788,111 @@ h2 {
 
 .warning svg {
   flex: none;
+}
+
+/* avviso più discreto sopra il 3D */
+.notice.soft {
+  border: 1px solid var(--line);
+  font-size: 13px;
+}
+
+/* barra di avanzamento della routine (5 trattini) */
+.routine-bar {
+  flex: none;
+  display: grid;
+  grid-auto-flow: column;
+  gap: 6px;
+  padding: 0 16px 8px;
+}
+
+.routine-bar span {
+  height: 4px;
+  border-radius: 2px;
+  background: var(--track);
+}
+
+.routine-bar .done,
+.routine-bar .current {
+  background: var(--accent-text);
+}
+
+.routine-bar .current {
+  opacity: 0.55;
+}
+
+/* ---------- Evoluzione (pannello sopra la home) ---------- */
+.overlay {
+  position: absolute;
+  inset: 0;
+  z-index: 10;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  background: rgba(0, 0, 0, 0.55);
+}
+
+.sheet.evo {
+  flex: none;
+  max-height: 88%;
+  padding-top: 6px;
+}
+
+.evo-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.evo-item {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 8px;
+  border-radius: 18px;
+  border: 1px solid var(--line);
+  background: var(--bg);
+}
+
+.evo-item img {
+  width: 72px;
+  height: 104px;
+  object-fit: cover;
+  object-position: top;
+  border-radius: 12px;
+  background: #1c1d20;
+  flex: none;
+}
+
+.evo-item small {
+  display: block;
+  font-size: 12px;
+  color: var(--muted);
+}
+
+.evo-item strong {
+  display: block;
+  font-size: 18px;
+}
+
+.evo-item span {
+  font-size: 13px;
+  color: var(--muted);
+}
+
+.evo-item.current {
+  border: 2px solid var(--accent-text);
+}
+
+.evo-item.current span {
+  color: var(--accent-text);
+  font-weight: 700;
+}
+
+.evo-item.locked img {
+  filter: grayscale(1) brightness(0.55);
 }
 
 @media (prefers-reduced-motion: reduce) {

@@ -29,13 +29,19 @@ function Detail({ color, children, ...props }) {
 
 const DEG = Math.PI / 180
 
-export default function Mannequin({ colors, wardrobe = DEFAULT_WARDROBE }) {
+// muscle: -0.15 (magro) … 0.45 (molto muscoloso), vedi config/progress.js
+// legendary: forma finale con aura verde neon
+export default function Mannequin({ colors, wardrobe = DEFAULT_WARDROBE, muscle = 0, legendary = false }) {
   const body = useRef()
+  const aura = useRef()
+  const m = 1 + muscle // fattore di spessore dei muscoli
 
   // "Respiro" finto: il busto si muove di pochissimo
   useFrame(({ clock }) => {
     const t = clock.getElapsedTime()
     if (body.current) body.current.scale.y = 1 + Math.sin(t * 1.8) * 0.008
+    // l'aura "pulsa" leggermente
+    if (aura.current) aura.current.scale.setScalar(1 + Math.sin(t * 4) * 0.03)
   })
 
   const { hair, top, pants, shoes } = wardrobe
@@ -61,7 +67,7 @@ export default function Mannequin({ colors, wardrobe = DEFAULT_WARDROBE }) {
     <group>
       {/* --- Gambe --- */}
       {[-0.1, 0.1].map((x) => (
-        <Piece key={`leg${x}`} part={legsPart} colors={colors} position={[x, 0.5, 0]} scale={[legScale, 1, legScale]}>
+        <Piece key={`leg${x}`} part={legsPart} colors={colors} position={[x, 0.5, 0]} scale={[legScale * m, 1, legScale * m]}>
           <capsuleGeometry args={[0.075, 0.72, 6, 16]} />
         </Piece>
       ))}
@@ -121,7 +127,7 @@ export default function Mannequin({ colors, wardrobe = DEFAULT_WARDROBE }) {
       {/* --- Busto, braccia, testa: si muovono insieme col "respiro" --- */}
       <group ref={body} position={[0, 0.98, 0]}>
         {/* Busto */}
-        <Piece part={torsoPart} colors={colors} position={[0, 0.27, 0]} scale={[top === 'canotta' ? 1.15 : 1.25, 1, 0.75]}>
+        <Piece part={torsoPart} colors={colors} position={[0, 0.27, 0]} scale={[(top === 'canotta' ? 1.15 : 1.25) * (1 + muscle * 0.6), 1, 0.75 * (1 + muscle * 0.5)]}>
           <capsuleGeometry args={[0.15, 0.3, 8, 20]} />
         </Piece>
         {/* scollo a V del gi e apertura del gilet: si vede la pelle */}
@@ -168,8 +174,8 @@ export default function Mannequin({ colors, wardrobe = DEFAULT_WARDROBE }) {
 
         {/* Braccia: braccio, avambraccio, polsino, mano */}
         {[-1, 1].map((side) => (
-          <group key={`arm${side}`} position={[side * 0.25, 0.43, 0]} rotation={[0, 0, side * 0.12]}>
-            <Piece part={upperArmPart} colors={colors} position={[0, -0.12, 0]}>
+          <group key={`arm${side}`} position={[side * 0.25 * (1 + muscle * 0.45), 0.43, 0]} rotation={[0, 0, side * (0.12 + Math.max(0, muscle) * 0.15)]}>
+            <Piece part={upperArmPart} colors={colors} position={[0, -0.12, 0]} scale={[m * m, 1, m * m]}>
               <capsuleGeometry args={[0.058, 0.16, 6, 14]} />
             </Piece>
             {/* T-shirt: manica corta un po' più larga del braccio */}
@@ -178,7 +184,7 @@ export default function Mannequin({ colors, wardrobe = DEFAULT_WARDROBE }) {
                 <cylinderGeometry args={[0.068, 0.072, 0.14, 16]} />
               </Piece>
             )}
-            <Piece part={forearmPart} colors={colors} position={[0, -0.38, 0]}>
+            <Piece part={forearmPart} colors={colors} position={[0, -0.38, 0]} scale={[m, 1, m]}>
               <capsuleGeometry args={[0.048, 0.22, 6, 14]} />
             </Piece>
             {has('polsini') && (
@@ -313,6 +319,17 @@ export default function Mannequin({ colors, wardrobe = DEFAULT_WARDROBE }) {
           </Piece>
         )}
       </group>
+
+      {/* Forma leggendaria: aura verde neon attorno al corpo + luce verde */}
+      {legendary && (
+        <group ref={aura} position={[0, 0.95, 0]}>
+          <mesh>
+            <capsuleGeometry args={[0.42, 1.1, 8, 24]} />
+            <meshBasicMaterial color="#3dff7f" transparent opacity={0.12} depthWrite={false} />
+          </mesh>
+          <pointLight color="#3dff7f" intensity={4} distance={3} />
+        </group>
+      )}
     </group>
   )
 }

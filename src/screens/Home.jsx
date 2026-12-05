@@ -1,25 +1,37 @@
 // HOME: il personaggio a tutto schermo, con l'interfaccia che "galleggia" sopra.
+import { useState } from 'react'
 import Hero3D from '../three/Hero3D.jsx'
 import ThoughtBubble from './ThoughtBubble.jsx'
+import Evolution from './Evolution.jsx'
 import { IconDumbbell, IconMoon, IconPalette, IconRotate, IconSun, IconUser } from './Icons.jsx'
-import { EXERCISES } from '../config/exercises.js'
+import { EXERCISES, ROUTINE, routineMinutes } from '../config/exercises.js'
 
-export default function Home({ colors, wardrobe, theme, onToggleTheme, onCustomize, onExercise }) {
-  const today = EXERCISES[0]
+export default function Home({ colors, wardrobe, info, plans, theme, onToggleTheme, onCustomize, onStartRoutine }) {
+  const [showEvolution, setShowEvolution] = useState(false)
+  const names = ROUTINE.map((id) => EXERCISES.find((e) => e.id === id).name)
 
   return (
     <main className="home">
-      <Hero3D colors={colors} wardrobe={wardrobe} view="full" />
+      <Hero3D
+        colors={colors}
+        wardrobe={wardrobe}
+        focus="home"
+        faceZoom
+        muscle={info.stage.muscle}
+        legendary={!!info.stage.legendary}
+      />
 
-      {/* In alto: livello e cambio tema */}
+      {/* In alto: livello (apre l'evoluzione) e cambio tema */}
       <div className="home-top">
-        <div className="level">
-          <div className="level-ring" aria-hidden="true">1</div>
-          <div>
-            <small>LIVELLO 1</small>
-            <strong>Principiante</strong>
-          </div>
-        </div>
+        <button className="level" onClick={() => setShowEvolution(true)} aria-label={`Livello ${info.level}, forma ${info.stage.name}: vedi la tua evoluzione`}>
+          <span className="level-ring" aria-hidden="true" style={{ '--p': `${info.progress * 360}deg` }}>
+            <b>{info.level}</b>
+          </span>
+          <span>
+            <small>LIVELLO {info.level}</small>
+            <strong>{info.stage.name}</strong>
+          </span>
+        </button>
         <button
           className="icon-btn"
           onClick={onToggleTheme}
@@ -43,30 +55,34 @@ export default function Home({ colors, wardrobe, theme, onToggleTheme, onCustomi
         </button>
       </div>
 
-      {/* In basso: allenamento di oggi e navigazione */}
+      {/* In basso: routine di oggi e navigazione */}
       <div className="home-bottom">
         <p className="hint">
-          <IconRotate /> Trascina per ruotare · tocca la nuvoletta
+          <IconRotate /> Trascina per ruotare · pizzica per avvicinarti
         </p>
         <div className="today">
           <div>
-            <small>Allenamento di oggi</small>
-            <strong>{today.name}</strong>
-            <small>{today.muscles}</small>
+            <small>Inizia la tua routine</small>
+            <strong>
+              {ROUTINE.length} esercizi · circa {routineMinutes(plans)} min
+            </strong>
+            <small className="today-list">{names.join(' · ')}</small>
           </div>
-          <button onClick={() => onExercise(today.id)}>Inizia</button>
+          <button onClick={onStartRoutine}>Inizia</button>
         </div>
         <nav className="tabbar" aria-label="Navigazione principale">
           <button aria-current="page">
             <IconUser />
             Eroe
           </button>
-          <button onClick={() => onExercise(today.id)}>
+          <button onClick={onStartRoutine}>
             <IconDumbbell />
             Esercizi
           </button>
         </nav>
       </div>
+
+      {showEvolution && <Evolution info={info} onClose={() => setShowEvolution(false)} />}
     </main>
   )
 }

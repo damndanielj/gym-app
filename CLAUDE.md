@@ -1,8 +1,9 @@
 # Gym App — istruzioni del progetto
 
 App web per la palestra, pensata prima di tutto per il telefono e installabile come PWA.
-Schermate: **Home** (personaggio 3D a tutto schermo con nuvoletta di frasi), **Personalizza** (stili e
-colori) ed **Esercizio** (tutorial con serie/ripetizioni/recupero). Tema scuro verde neon e tema chiaro
+Schermate: **Home** (personaggio 3D a tutto schermo con nuvoletta di frasi e routine di 5 esercizi),
+**Personalizza** (stili e colori, la telecamera inquadra la parte modificata), **Esercizio** (routine
+passo per passo con serie/ripetizioni/recupero) ed **Evoluzione** (le 5 forme del corpo per livello). Tema scuro verde neon e tema chiaro
 invertito.
 
 L'utente è un graphic designer alle prime armi con la programmazione:
@@ -41,6 +42,7 @@ npm run preview      # prova la versione finale (service worker incluso) su http
 public/
   models/character.glb      modello del personaggio (se manca → manichino provvisorio)
   icons/                    icone PWA (192, 512, maskable, apple-touch-icon)
+  hero/stage-1…5.webp       immagini delle 5 forme del personaggio (scheda Evoluzione)
 src/
   main.jsx                  avvio dell'app
   App.jsx                   scelte del personaggio (colori, stile) + quale schermata mostrare
@@ -49,7 +51,8 @@ src/
     characterParts.js       ⭐ parti, nomi da cercare nel GLB, palette, colori di default, modello, idle
     wardrobe.js             ⭐ guardaroba: stili di capelli, maglie, pantaloni, scarpe, accessori
     phrases.js              ⭐ le frasi della nuvoletta (+ ogni quanto cambiano)
-    exercises.js            ⭐ esercizi: passi, errore comune, esecuzione consigliata, limiti − / +
+    exercises.js            ⭐ esercizi, ROUTINE (5 esercizi), limiti − / +, stima dei minuti
+    progress.js             ⭐ livelli: esercizi per livello, forme del corpo (STAGES), levelInfo()
   hooks/
     useLocalState.js        come useState ma salvato in localStorage
     useSavedColors.js       colori in localStorage (chiave gymapp.characterColors) + reset
@@ -57,13 +60,14 @@ src/
     useModelExists.js       controlla se il GLB esiste (richiesta HEAD)
   three/
     Hero3D.jsx              personaggio pronto all'uso: GLB o manichino, attesa, errori
-    CharacterViewer.jsx     Canvas, luci, ombra, rotazione/zoom; inquadrature 'full' e 'close'
+    CharacterViewer.jsx     Canvas, luci, rotazione/zoom; inquadrature FOCUS (home, full, hair, top…)
     GlbCharacter.jsx        carica il GLB, trova le parti, applica i colori, scala, avvia idle
     findPart.js             riconosce la parte dal nome di materiale o mesh
-    Mannequin.jsx           manichino che cambia forma in base allo stile scelto
+    Mannequin.jsx           manichino: forma dello stile + muscoli (muscle) + aura (legendary)
     ErrorBoundary.jsx       se il GLB è rotto → manichino + messaggio
   screens/
-    Home.jsx                personaggio a tutto schermo, nuvoletta, allenamento di oggi, menu
+    Home.jsx                personaggio a tutto schermo, nuvoletta, livello, routine, menu
+    Evolution.jsx           pannello con le 5 forme: superate, attuale, da sbloccare
     ThoughtBubble.jsx       nuvoletta: frasi mescolate, nessuna ripetizione finché non escono tutte
     Customize.jsx           sezione → stile → colore; pannello che scorre, "Salva" fisso
     Exercise.jsx            serie/ripetizioni/recupero modificabili + consigliata, passi, errore
@@ -87,7 +91,21 @@ vite.config.js              React + PWA; base './' per funzionare anche in sotto
 | `gymapp.characterColors` | colori delle parti |
 | `gymapp.wardrobe` | stili scelti (capelli, maglia, pantaloni, scarpe, accessori) |
 | `gymapp.theme` | `dark` o `light` |
-| `gymapp.plan.<id esercizio>` | serie, ripetizioni e recupero scelti dall'utente |
+| `gymapp.done` | numero di esercizi completati in totale (da qui livello e forma) |
+| `gymapp.plans` | serie, ripetizioni e recupero scelti dall'utente, per esercizio |
+
+## Livelli ed evoluzione
+
+- Ogni `EXERCISES_PER_LEVEL` (2) esercizi completati → +1 livello.
+- Ogni 5 livelli il corpo cambia forma: Magro (1–5), Snello (6–10), Allenato (11–15),
+  Super allenato (16–20), Leggendario (21+, con aura verde).
+- Tutto si regola in `src/config/progress.js`; `muscle` ingrandisce busto, braccia e gambe del manichino.
+
+## Inquadrature della telecamera
+
+In `CharacterViewer.jsx`, `FOCUS` dice per ogni sezione dove guardare (`target`) e da che distanza.
+In Personalizza la sezione aperta (capelli, maglia, …) sceglie l'inquadratura; se l'utente tocca
+il personaggio l'animazione si ferma. In Home, avvicinandosi con lo zoom il punto guardato sale verso il viso.
 
 ## Convenzione dei nomi dei materiali
 

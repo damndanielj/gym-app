@@ -1,10 +1,9 @@
-// ESERCIZIO: il personaggio in alto, sotto serie/ripetizioni/recupero modificabili
-// con l'esecuzione consigliata sempre visibile, i passi e l'errore comune.
-// Il contenuto scorre; il pulsante "Inizia" resta fisso in basso.
+// ESERCIZIO (dentro la routine): il personaggio in alto, sotto serie/ripetizioni/recupero
+// modificabili con l'esecuzione consigliata sempre visibile, i passi e l'errore comune.
+// Il contenuto scorre; il pulsante "Fatto" resta fisso in basso.
 import Hero3D from '../three/Hero3D.jsx'
 import { IconBack, IconWarning } from './Icons.jsx'
-import { EXERCISES, LIMITS } from '../config/exercises.js'
-import useLocalState from '../hooks/useLocalState.js'
+import { EXERCISES, LIMITS, ROUTINE, exerciseSeconds } from '../config/exercises.js'
 
 const FIELDS = [
   { key: 'sets', label: 'Serie', format: (v) => `${v}` },
@@ -16,39 +15,48 @@ const FIELDS = [
 const isValidPlan = (p) =>
   p && FIELDS.every(({ key }) => Number.isInteger(p[key]) && p[key] >= LIMITS[key].min && p[key] <= LIMITS[key].max)
 
-export default function Exercise({ id, colors, wardrobe, onBack }) {
-  const ex = EXERCISES.find((e) => e.id === id) || EXERCISES[0]
+export default function Exercise({ step, colors, wardrobe, body, plans, onPlan, onBack, onComplete }) {
+  const ex = EXERCISES.find((e) => e.id === ROUTINE[step]) || EXERCISES[0]
   const rec = ex.recommended
-  // i valori scelti dall'utente restano salvati, uno per esercizio
-  const [plan, setPlan] = useLocalState(`gymapp.plan.${ex.id}`, rec, isValidPlan)
+  const plan = isValidPlan(plans[ex.id]) ? plans[ex.id] : rec
+  const isLast = step === ROUTINE.length - 1
 
   const change = (key, dir) => {
-    const { min, max, step } = LIMITS[key]
-    setPlan((p) => ({ ...p, [key]: Math.min(max, Math.max(min, p[key] + dir * step)) }))
+    const { min, max, step: inc } = LIMITS[key]
+    onPlan(ex.id, { ...plan, [key]: Math.min(max, Math.max(min, plan[key] + dir * inc)) })
   }
   const changed = FIELDS.some(({ key }) => plan[key] !== rec[key])
+  const minutes = Math.max(1, Math.round(exerciseSeconds(ex, plan) / 60))
 
   return (
     <main className="sheet-screen">
       <header className="sheet-head">
-        <button className="icon-btn" onClick={onBack} aria-label="Torna alla home">
+        <button className="icon-btn" onClick={onBack} aria-label="Esci dalla routine e torna alla home">
           <IconBack />
         </button>
-        <h1>Tutorial</h1>
+        <h1>
+          Esercizio {step + 1} di {ROUTINE.length}
+        </h1>
         <span style={{ width: 44 }} aria-hidden="true" />
       </header>
+      {/* barra di avanzamento della routine */}
+      <div className="routine-bar" aria-hidden="true">
+        {ROUTINE.map((id, i) => (
+          <span key={id} className={i < step ? 'done' : i === step ? 'current' : ''} />
+        ))}
+      </div>
 
-      <Hero3D colors={colors} wardrobe={wardrobe} view="close">
-        <p className="notice" style={{ border: '1px solid var(--line)', fontSize: 13 }}>
-          Presto qui il tuo eroe eseguirà l'esercizio in 3D.
-        </p>
+      <Hero3D colors={colors} wardrobe={wardrobe} focus="full" muscle={body.muscle} legendary={body.legendary}>
+        <p className="notice soft">Presto qui il tuo eroe eseguirà l'esercizio in 3D.</p>
       </Hero3D>
 
       <section className="sheet" aria-label={ex.name}>
         <div className="sheet-scroll">
           <div className="ex-title">
             <h1>{ex.name}</h1>
-            <p>{ex.muscles}</p>
+            <p>
+              {ex.muscles} · circa {minutes} min
+            </p>
           </div>
 
           {/* Valori modificabili con − e + */}
@@ -79,7 +87,7 @@ export default function Exercise({ id, colors, wardrobe, onBack }) {
                 {rec.sets} serie · {rec.reps} ripetizioni · recupero {rec.rest} s
               </strong>
             </div>
-            {changed && <button onClick={() => setPlan(rec)}>Usa questa</button>}
+            {changed && <button onClick={() => onPlan(ex.id, rec)}>Usa questa</button>}
           </div>
 
           <div>
@@ -106,7 +114,9 @@ export default function Exercise({ id, colors, wardrobe, onBack }) {
 
         {/* Pulsante fisso: non scorre via */}
         <div className="footer-bar">
-          <button className="btn-primary">Inizia serie 1 di {plan.sets}</button>
+          <button className="btn-primary" onClick={onComplete}>
+            {isLast ? 'Fatto · completa la routine' : 'Fatto · prossimo esercizio'}
+          </button>
         </div>
       </section>
     </main>

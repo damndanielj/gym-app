@@ -10,7 +10,7 @@ import LoadingOverlay from '../screens/LoadingOverlay.jsx'
 import useModelExists from '../hooks/useModelExists.js'
 import { PARTS } from '../config/characterParts.js'
 
-export default function Hero3D({ colors, wardrobe, view = 'full', className = '', children }) {
+export default function Hero3D({ colors, wardrobe, focus = "full", faceZoom = false, muscle = 0, legendary = false, className = "", children }) {
   const modelStatus = useModelExists() // 'checking' | 'yes' | 'no'
   const [loadError, setLoadError] = useState(false)
   const [missingParts, setMissingParts] = useState([])
@@ -20,11 +20,11 @@ export default function Hero3D({ colors, wardrobe, view = 'full', className = ''
     setMissingParts(PARTS.filter((p) => p.editable && !found.includes(p.id)).map((p) => p.label))
   }, [])
 
-  const mannequin = <Mannequin colors={colors} wardrobe={wardrobe} />
+  const mannequin = <Mannequin colors={colors} wardrobe={wardrobe} muscle={muscle} legendary={legendary} />
 
   return (
     <section className={`stage ${className}`} aria-label="Personaggio 3D: trascina per ruotarlo">
-      <CharacterViewer view={view}>
+      <CharacterViewer focus={focus} faceZoom={faceZoom}>
         {modelStatus === 'no' && mannequin}
         {modelStatus === 'yes' && (
           <ErrorBoundary fallback={mannequin} onError={() => setLoadError(true)}>
