@@ -11,6 +11,7 @@ import useModelExists from '../hooks/useModelExists.js'
 import { PARTS } from '../config/characterParts.js'
 
 // exercise / moving / tempo: movimento dell'esercizio da mostrare (vedi three/poses.js)
+// fixedP: posa ferma a un punto preciso del movimento (0…1), usato dal laboratorio pose
 export default function Hero3D({
   colors,
   wardrobe,
@@ -21,6 +22,7 @@ export default function Hero3D({
   exercise = 'idle',
   moving = false,
   tempo = 3,
+  fixedP,
   className = '',
   children,
 }) {
@@ -45,6 +47,7 @@ export default function Hero3D({
       exercise={exercise}
       moving={moving}
       tempo={tempo}
+      fixedP={fixedP}
     />
   )
 
@@ -61,6 +64,7 @@ export default function Hero3D({
                 exercise={exercise}
                 moving={moving}
                 tempo={tempo}
+                fixedP={fixedP}
                 muscle={muscle}
                 legendary={legendary}
               />

@@ -75,6 +75,24 @@ export function Props({ list }) {
           </Detail>
         </group>
       )}
+      {list.includes('incline') && (
+        <group>
+          <Detail color="#26302b" position={[0, 0.4, -0.45]}>
+            <boxGeometry args={[0.4, 0.08, 0.45]} />
+          </Detail>
+          <Detail color="#26302b" position={[0, 0.85, -0.9]} rotation={[-0.6, 0, 0]}>
+            <boxGeometry args={[0.36, 1.0, 0.07]} />
+          </Detail>
+          <Detail color="#111" position={[0, 0.18, -0.55]}>
+            <boxGeometry args={[0.22, 0.36, 0.3]} />
+          </Detail>
+        </group>
+      )}
+      {list.includes('wall') && (
+        <Detail color="#2b3530" position={[0, 1.1, -0.62]}>
+          <boxGeometry args={[1.6, 2.2, 0.1]} />
+        </Detail>
+      )}
       {list.includes('mat') && (
         <Detail color="#1d6b3c" position={[0, 0.005, -0.1]}>
           <boxGeometry args={[0.7, 0.01, 2.1]} />
@@ -100,6 +118,7 @@ export default function Mannequin({
   exercise = 'idle',
   moving = false,
   tempo = 3,
+  fixedP,
 }) {
   const root = useRef()
   const body = useRef()
@@ -126,28 +145,35 @@ export default function Mannequin({
     // Avanzamento della ripetizione: si muove solo se moving, altrimenti torna alla partenza
     if (moving) repTime.current += Math.min(dt, 0.1)
     else repTime.current = 0
-    const pose = getPose(exercise, repProgress(repTime.current, exercise === 'celebrate' ? 0.9 : tempo))
+    const pose = getPose(exercise, fixedP ?? repProgress(repTime.current, exercise === 'celebrate' ? 0.9 : tempo))
 
     // movimento morbido verso la posa (anche quando si cambia esercizio)
     const k = 1 - Math.exp(-dt * 12)
     const r = root.current
     if (!r) return
-    r.rotation.x = ease(r.rotation.x, pose.root.rx, k)
-    r.position.y = ease(r.position.y, pose.root.y, k)
-    r.position.z = ease(r.position.z, pose.root.z, k)
+    r.rotation.x = ease(r.rotation.x, pose.rx, k)
+    r.position.y = ease(r.position.y, pose.y, k)
+    r.position.z = ease(r.position.z, pose.z, k)
     body.current.rotation.x = ease(body.current.rotation.x, pose.torso, k)
+    body.current.rotation.y = ease(body.current.rotation.y, pose.twist || 0, k)
+    // i = 0 → gamba/braccio a destra del personaggio (x negativa), i = 1 → a sinistra (x positiva)
     ;[0, 1].forEach((i) => {
       const side = i === 0 ? -1 : 1
-      hips[i].current.rotation.x = ease(hips[i].current.rotation.x, pose.hip, k)
-      knees[i].current.rotation.x = ease(knees[i].current.rotation.x, pose.knee, k)
-      // la caviglia compensa: il piede resta parallelo al pavimento
-      ankles[i].current.rotation.x = ease(ankles[i].current.rotation.x, pose.plantFeet ? -(pose.hip + pose.knee) : 0, k)
+      const S = i === 0 ? 'R' : 'L'
+      const hip = pose[`hip${S}`]
+      const knee = pose[`knee${S}`]
+      hips[i].current.rotation.x = ease(hips[i].current.rotation.x, hip, k)
+      hips[i].current.rotation.z = ease(hips[i].current.rotation.z, side * (pose[`hipZ${S}`] || 0), k)
+      knees[i].current.rotation.x = ease(knees[i].current.rotation.x, knee, k)
+      // la caviglia compensa: il piede resta parallelo al pavimento (ankle = sulle punte)
+      const foot = (pose.plantFeet ? -(hip + knee) : 0) + (pose.ankle || 0)
+      ankles[i].current.rotation.x = ease(ankles[i].current.rotation.x, foot, k)
       const s = shoulders[i].current
-      s.rotation.x = ease(s.rotation.x, pose.shoulder.x, k)
-      s.rotation.z = ease(s.rotation.z, side * (pose.shoulder.z + armOpen), k)
+      s.rotation.x = ease(s.rotation.x, pose[`shX${S}`], k)
+      s.rotation.z = ease(s.rotation.z, side * (pose[`shZ${S}`] + armOpen), k)
       const e = elbows[i].current
-      e.rotation.x = ease(e.rotation.x, pose.elbow.x, k)
-      e.rotation.z = ease(e.rotation.z, side * pose.elbow.z, k)
+      e.rotation.x = ease(e.rotation.x, pose[`elX${S}`], k)
+      e.rotation.z = ease(e.rotation.z, side * pose[`elZ${S}`], k)
     })
   })
 

@@ -19,20 +19,10 @@ const TARGET_HEIGHT = 1.8 // altezza finale in metri, uguale al manichino
 // Porta "value" verso "target" con un movimento morbido (k = 0…1)
 const ease = (value, target, k) => value + (target - value) * k
 
-// Angoli della posa in un oggetto "piatto", comodo da ammorbidire
-const flat = (pose) => ({
-  rx: pose.root.rx,
-  y: pose.root.y,
-  z: pose.root.z,
-  torso: pose.torso,
-  hip: pose.hip,
-  knee: pose.knee,
-  shoulderX: pose.shoulder.x,
-  shoulderZ: pose.shoulder.z,
-  elbowX: pose.elbow.x,
-  elbowZ: pose.elbow.z,
-  plantFeet: pose.plantFeet,
-})
+// Di quanto il centro del manubrio sta oltre l'osso della mano (che è al polso), in metri:
+// così il manico finisce nel palmo e non dentro la mano
+const GRIP = 0.085
+const tmpA = new Vector3()
 
 export default function GlbCharacter({
   colors,
@@ -40,6 +30,7 @@ export default function GlbCharacter({
   exercise = 'idle',
   moving = false,
   tempo = 3,
+  fixedP,
   muscle = 0,
   legendary = false,
 }) {
@@ -143,7 +134,7 @@ export default function GlbCharacter({
     if (moving || isIdle) repTime.current += Math.min(dt, 0.1)
     else repTime.current = 0
     const period = isIdle ? 4 : exercise === 'celebrate' ? 0.9 : tempo
-    const target = flat(getPose(exercise, repProgress(repTime.current, period)))
+    const target = getPose(exercise, fixedP ?? repProgress(repTime.current, period))
     if (!current.current) current.current = { ...target }
     const a = current.current
     const k = 1 - Math.exp(-dt * 12)
@@ -155,12 +146,20 @@ export default function GlbCharacter({
     r.updateMatrixWorld(true)
     applyPose(scene, rig.bones, rig.rest, a)
 
-    // manubri: seguono le mani
-    ;[rig.bones.leftHand, rig.bones.rightHand].forEach((hand, i) => {
+    // manubri: seguono le mani, spostati nel palmo (oltre il polso, nella direzione avambraccio → mano)
+    ;[
+      [rig.bones.leftForeArm, rig.bones.leftHand],
+      [rig.bones.rightForeArm, rig.bones.rightHand],
+    ].forEach(([fore, hand], i) => {
       const g = hands[i].current
       if (!g) return
       hand.getWorldPosition(g.position)
+      fore.getWorldPosition(tmpA)
+      tmpA.subVectors(g.position, tmpA).normalize()
+      g.position.addScaledVector(tmpA, GRIP)
       g.parent.worldToLocal(g.position)
+      // il manubrio segue l'inclinazione e la rotazione del corpo
+      g.rotation.set(a.rx, a.twist || 0, 0)
     })
   })
 

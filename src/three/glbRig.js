@@ -87,28 +87,29 @@ function setSceneRotation(bone, targetScene, scene) {
 const qX = (angle) => new Quaternion().setFromAxisAngle(new Vector3(1, 0, 0), angle)
 const DOWN = new Vector3(0, -1, 0)
 
-// Applica una posa (angoli come in poses.js, già "ammorbiditi") allo scheletro
+// Applica una posa (angoli "piatti" di getPose in poses.js, già ammorbiditi) allo scheletro.
+// Nel modello (che guarda verso +Z) il lato sinistro sta verso +X: per questo sign = +1 a sinistra.
 export function applyPose(scene, bones, rest, a) {
-  const torso = qX(a.torso)
-
-  // busto: inclinazione in avanti
+  // busto: inclinazione in avanti (X) e rotazione su se stesso (Y)
+  const torso = new Quaternion().setFromEuler(new Euler(a.torso, a.twist || 0, 0))
   setSceneRotation(bones.spine, torso.clone().multiply(rest.spine.world), scene)
 
-  // gambe: coscia (anca), stinco (anca + ginocchio), piede (piatto a terra se serve)
-  for (const side of ['left', 'right']) {
-    const thigh = qX(a.hip)
-    const shin = qX(a.hip + a.knee)
+  for (const [side, sign, S] of [['left', 1, 'L'], ['right', -1, 'R']]) {
+    // gambe: coscia (anca, più apertura laterale), stinco (anca + ginocchio), piede
+    const hip = a[`hip${S}`]
+    const open = sign * (a[`hipZ${S}`] || 0)
+    const thigh = new Quaternion().setFromEuler(new Euler(hip, 0, open, 'ZYX'))
+    const shin = new Quaternion().setFromEuler(new Euler(hip + a[`knee${S}`], 0, open, 'ZYX'))
     setSceneRotation(bones[`${side}UpLeg`], thigh.multiply(rest[`${side}UpLeg`].world.clone()), scene)
     setSceneRotation(bones[`${side}Leg`], shin.clone().multiply(rest[`${side}Leg`].world), scene)
-    const foot = a.plantFeet ? new Quaternion() : shin
+    // piede: piatto a terra se in piedi (o sulle punte con "ankle"), altrimenti segue lo stinco
+    const foot = (a.plantFeet ? new Quaternion() : shin).multiply(qX(a.ankle || 0))
     setSceneRotation(bones[`${side}Foot`], foot.multiply(rest[`${side}Foot`].world.clone()), scene)
-  }
 
-  // braccia: direzione voluta = busto × spalla × (giù), avambraccio = busto × spalla × gomito × (giù)
-  for (const [side, sign] of [['left', 1], ['right', -1]]) {
-    // nel modello (che guarda verso +Z) il braccio sinistro sta verso +X: z positivo lo apre verso l'esterno
-    const sh = new Quaternion().setFromEuler(new Euler(a.shoulderX, 0, sign * a.shoulderZ))
-    const el = new Quaternion().setFromEuler(new Euler(a.elbowX, 0, sign * a.elbowZ))
+    // braccia: direzione voluta = busto × spalla × (giù), avambraccio = busto × spalla × gomito × (giù)
+    // z positivo apre il braccio verso l'esterno
+    const sh = new Quaternion().setFromEuler(new Euler(a[`shX${S}`], 0, sign * a[`shZ${S}`]))
+    const el = new Quaternion().setFromEuler(new Euler(a[`elX${S}`], 0, sign * a[`elZ${S}`]))
     const upper = tmpV.copy(DOWN).applyQuaternion(sh).applyQuaternion(torso)
     const lower = tmpV2.copy(DOWN).applyQuaternion(el).applyQuaternion(sh).applyQuaternion(torso)
 

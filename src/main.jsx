@@ -17,8 +17,16 @@ if (window.self !== window.top) {
   window.addEventListener('resize', fixHeight)
 }
 
-createRoot(document.getElementById('root')).render(
-  <StrictMode>
-    <App />
-  </StrictMode>,
-)
+// Solo in sviluppo: ?posa=squat&p=1 apre il "laboratorio pose" per controllare un movimento
+const params = new URLSearchParams(location.search)
+const lab = import.meta.env.DEV && params.has('posa')
+
+async function start() {
+  const Root = lab ? (await import('./dev/PoseLab.jsx')).default : App
+  createRoot(document.getElementById('root')).render(
+    <StrictMode>
+      <Root />
+    </StrictMode>,
+  )
+}
+start()
