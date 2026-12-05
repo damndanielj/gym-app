@@ -28,7 +28,8 @@ const base = () => ({
 })
 
 export const POSES = {
-  idle: () => base(),
+  // In piedi: con p che va e viene il busto "respira" e le braccia si muovono appena
+  idle: (p) => ({ ...base(), torso: 0.025 * p, shoulder: { x: 0.02 * p, z: 0.12 + 0.04 * p } }),
 
   // Panca piana: sdraiato sulla panca, spinge i manubri verso l'alto
   'panca-piana': (p) => ({

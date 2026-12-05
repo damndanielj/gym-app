@@ -31,7 +31,7 @@ function Detail({ color, children, ...props }) {
 const DEG = Math.PI / 180
 
 // Un manubrio: barra + due dischi (si mette nella mano)
-function Dumbbell() {
+export function Dumbbell() {
   return (
     <group rotation={[0, 0, Math.PI / 2]}>
       <Detail color="#9aa3a0">
@@ -47,7 +47,7 @@ function Dumbbell() {
 }
 
 // Attrezzi fissi a terra (panca, panca con schienale, tappetino)
-function Props({ list }) {
+export function Props({ list }) {
   return (
     <>
       {list.includes('bench') && (

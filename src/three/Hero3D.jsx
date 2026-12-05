@@ -29,7 +29,10 @@ export default function Hero3D({
   const [missingParts, setMissingParts] = useState([])
 
   // Il modello GLB dice quali parti ha trovato: avvisiamo se manca una parte modificabile
+  // Se il modello non ha NESSUNA parte riconosciuta è un personaggio "a colori fissi" (es. generato dall'AI):
+  // va bene così, niente avviso.
   const handlePartsFound = useCallback((found) => {
+    if (found.length === 0) return setMissingParts([])
     setMissingParts(PARTS.filter((p) => p.editable && !found.includes(p.id)).map((p) => p.label))
   }, [])
 
@@ -52,7 +55,15 @@ export default function Hero3D({
         {modelStatus === 'yes' && (
           <ErrorBoundary fallback={mannequin} onError={() => setLoadError(true)}>
             <Suspense fallback={null}>
-              <GlbCharacter colors={colors} onPartsFound={handlePartsFound} />
+              <GlbCharacter
+                colors={colors}
+                onPartsFound={handlePartsFound}
+                exercise={exercise}
+                moving={moving}
+                tempo={tempo}
+                muscle={muscle}
+                legendary={legendary}
+              />
             </Suspense>
           </ErrorBoundary>
         )}

@@ -5,10 +5,13 @@ import ThoughtBubble from './ThoughtBubble.jsx'
 import Evolution from './Evolution.jsx'
 import { IconDumbbell, IconMoon, IconPalette, IconRotate, IconSun, IconUser } from './Icons.jsx'
 import { EXERCISES, ROUTINE, routineMinutes } from '../config/exercises.js'
+import useModelExists from '../hooks/useModelExists.js'
 
 export default function Home({ colors, wardrobe, info, plans, theme, onToggleTheme, onCustomize, onStartRoutine }) {
   const [showEvolution, setShowEvolution] = useState(false)
   const names = ROUTINE.map((id) => EXERCISES.find((e) => e.id === id).name)
+  // con il modello 3D vero (colori fissi) la personalizzazione non serve: niente pulsante
+  const customizable = useModelExists() === 'no'
 
   return (
     <main className="home">
@@ -48,12 +51,14 @@ export default function Home({ colors, wardrobe, info, plans, theme, onToggleThe
 
       <ThoughtBubble />
 
-      {/* A destra: azioni rapide */}
-      <div className="home-side">
-        <button className="side-btn primary" onClick={onCustomize} aria-label="Personalizza il personaggio">
-          <IconPalette />
-        </button>
-      </div>
+      {/* A destra: azioni rapide (personalizza solo con il manichino) */}
+      {customizable && (
+        <div className="home-side">
+          <button className="side-btn primary" onClick={onCustomize} aria-label="Personalizza il personaggio">
+            <IconPalette />
+          </button>
+        </div>
+      )}
 
       {/* In basso: routine di oggi e navigazione */}
       <div className="home-bottom">

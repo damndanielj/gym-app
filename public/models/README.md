@@ -1,9 +1,5 @@
 # Modelli 3D
 
-Metti qui il modello del personaggio con questo nome esatto:
-
-    character.glb
-
-Finché il file non c'è, l'app mostra un manichino provvisorio.
-Le istruzioni complete (nomi dei materiali, animazione idle) sono in CLAUDE.md,
-sezione "Come aggiungere un nuovo modello GLB".
+`character.glb` è l'eroe 3D dell'app (con scheletro, mosso dal codice in src/three/glbRig.js).
+Se togli il file, l'app torna a mostrare il manichino personalizzabile.
+Come è stato creato e come sostituirlo: CLAUDE.md, sezione "L'eroe 3D".

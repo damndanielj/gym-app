@@ -42,7 +42,7 @@ npm run preview      # prova la versione finale (service worker incluso) su http
 
 ```
 public/
-  models/character.glb      modello del personaggio (se manca → manichino provvisorio)
+  models/character.glb      ⭐ l'eroe 3D (generato con Higgsfield/Meshy, con scheletro); se manca → manichino
   icons/                    icone PWA (192, 512, maskable, apple-touch-icon)
   hero/stage-1…5.webp       immagini delle 5 forme del personaggio (scheda Evoluzione)
 src/
@@ -64,7 +64,8 @@ src/
   three/
     Hero3D.jsx              personaggio pronto all'uso: GLB o manichino, attesa, errori
     CharacterViewer.jsx     Canvas, luci, rotazione/zoom; inquadrature FOCUS (home, full, hair, top…)
-    GlbCharacter.jsx        carica il GLB, trova le parti, applica i colori, scala, avvia idle
+    GlbCharacter.jsx        carica il GLB, lo scala e lo muove con le pose (respiro, esercizi, festa)
+    glbRig.js               ⭐ trova le ossa del modello (nomi in BONE_NAMES) e le ruota secondo le pose
     findPart.js             riconosce la parte dal nome di materiale o mesh
     Mannequin.jsx           manichino con articolazioni: stile + muscoli + aura + movimenti esercizi
     poses.js                ⭐ movimenti 3D degli esercizi (angoli di anca, ginocchio, spalla, gomito…)
@@ -123,6 +124,19 @@ il personaggio l'animazione si ferma. In Home, avvicinandosi con lo zoom il punt
 - I timer usano `Date.now()` (non un contatore): restano giusti anche se il telefono va in pausa.
   A fine recupero parte da sola la serie dopo, con una vibrazione dove supportata (Android).
 - Con un modello GLB vero i movimenti arriveranno dalle sue animazioni (clip con il nome dell'esercizio).
+
+## L'eroe 3D (public/models/character.glb)
+
+- Creato così: immagine dell'eroe in posa "A" (Higgsfield, nano_banana) → modello 3D con scheletro
+  (Higgsfield, `meshy_v7_image_to_3d`, 25.000 triangoli, `enable_rigging`) → texture ridotta a
+  1024 px con `gltf-transform resize` (da 4,5 a 1,75 MB).
+- Ha i colori "dipinti" nella texture (un solo materiale): **non si personalizza**. Per questo il
+  pulsante Personalizza compare solo quando il modello manca (manichino).
+- Non usa animazioni già pronte: `glbRig.js` ruota le ossa con le stesse pose del manichino
+  (`poses.js`), quindi ogni nuovo esercizio aggiunto in `poses.js` funziona anche sull'eroe.
+- Muscoli per livello: il corpo viene allargato un po' (`muscle`), l'aura leggendaria è un alone verde.
+- Per cambiare eroe basta sostituire il file: lo scheletro deve avere nomi tipo Mixamo/Meshy
+  (`Spine`, `LeftUpLeg`, `LeftArm`, …); se i nomi sono diversi aggiungili in `BONE_NAMES`.
 
 ## Convenzione dei nomi dei materiali
 
