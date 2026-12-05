@@ -34,6 +34,18 @@
   color-scheme: light;
 }
 
+/* Spazi della "tacca" e della barra in basso dell'iPhone.
+   Se l'app è dentro una cornice (es. anteprima di claude.ai) non servono: main.jsx aggiunge .framed */
+:root {
+  --safe-top: env(safe-area-inset-top);
+  --safe-bottom: env(safe-area-inset-bottom);
+}
+
+:root.framed {
+  --safe-top: 0px;
+  --safe-bottom: 0px;
+}
+
 * {
   box-sizing: border-box;
 }
@@ -145,7 +157,7 @@ h2 {
 /* Barra fissa in basso con il pulsante di conferma: non scorre mai via */
 .footer-bar {
   flex: none;
-  padding: 12px 16px calc(12px + env(safe-area-inset-bottom));
+  padding: 12px 16px calc(12px + var(--safe-bottom));
   background: var(--bg);
   border-top: 1px solid var(--line);
 }
@@ -232,7 +244,7 @@ h2 {
 }
 
 .home-top {
-  top: calc(12px + env(safe-area-inset-top));
+  top: calc(12px + var(--safe-top));
   left: 16px;
   right: 16px;
   display: flex;
@@ -289,7 +301,7 @@ h2 {
 .home-title {
   position: absolute;
   z-index: 1;
-  top: calc(72px + env(safe-area-inset-top));
+  top: calc(72px + var(--safe-top));
   left: 20px;
   right: 20px;
   pointer-events: none;
@@ -306,7 +318,7 @@ h2 {
 
 /* Nuvoletta del pensiero */
 .thought {
-  top: calc(158px + env(safe-area-inset-top)); /* staccata dal titolo */
+  top: calc(158px + var(--safe-top)); /* staccata dal titolo */
   left: 50%;
   transform: translateX(-50%);
   width: min(300px, calc(100% - 96px));
@@ -381,7 +393,7 @@ h2 {
 .home-bottom {
   left: 16px;
   right: 16px;
-  bottom: calc(14px + env(safe-area-inset-bottom));
+  bottom: calc(14px + var(--safe-bottom));
   display: flex;
   flex-direction: column;
   gap: 10px;
@@ -481,7 +493,7 @@ h2 {
   align-items: center;
   justify-content: space-between;
   gap: 8px;
-  padding: calc(10px + env(safe-area-inset-top)) 16px 10px;
+  padding: calc(10px + var(--safe-top)) 16px 10px;
 }
 
 .sheet-head h1 {
