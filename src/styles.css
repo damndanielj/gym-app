@@ -91,7 +91,7 @@ h2 {
 /* L'app occupa esattamente l'altezza dello schermo (dvh = altezza reale sul telefono).
    Su schermi grandi resta una colonna larga come un telefono, al centro. */
 .app {
-  height: 100dvh;
+  height: calc(100dvh - var(--frame-cut, 0px)); /* --frame-cut: vedi main.jsx */
   max-width: 520px;
   margin: 0 auto;
   position: relative;
@@ -1104,7 +1104,9 @@ h2 {
   gap: 8px;
 }
 
-.plan-list li {
+.plan-list li button {
+  width: 100%;
+  text-align: left;
   display: flex;
   align-items: center;
   gap: 12px;
@@ -1112,6 +1114,13 @@ h2 {
   border-radius: 18px;
   border: 1px solid var(--line);
   background: var(--surface);
+}
+
+.plan-list .go {
+  flex: none;
+  font-style: normal;
+  font-size: 12px;
+  color: var(--accent-text);
 }
 
 .plan-list b {

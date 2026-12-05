@@ -45,21 +45,23 @@ export default function App() {
 
   // routine in corso: quando è iniziata, serie fatte e livello di partenza (per i complimenti)
   const [session, setSession] = useState(null)
-  const startRoutine = () => {
-    setSession({ startedAt: Date.now(), sets: 0, levelBefore: info.level, stageBefore: info.stageIndex })
-    setScreen({ name: 'exercise', step: 0 })
+  // from = da quale esercizio partire (0 = il primo)
+  const startRoutine = (from = 0) => {
+    setSession({ startedAt: Date.now(), sets: 0, exercises: 0, levelBefore: info.level, stageBefore: info.stageIndex })
+    setScreen({ name: 'exercise', step: from })
   }
 
   // esercizio completato: +1 ai progressi e passa al prossimo (o ai complimenti a fine routine)
   const completeStep = (step, setsDone) => {
     setDone((d) => d + 1)
     const sets = session.sets + setsDone
-    setSession({ ...session, sets })
+    const exercises = session.exercises + 1
+    setSession({ ...session, sets, exercises })
     if (step + 1 < ROUTINE.length) {
       setScreen({ name: 'exercise', step: step + 1 })
     } else {
       const seconds = (Date.now() - session.startedAt) / 1000
-      setScreen({ name: 'congrats', summary: { ...session, sets, seconds, exercises: ROUTINE.length } })
+      setScreen({ name: 'congrats', summary: { ...session, sets, seconds, exercises } })
     }
   }
 
