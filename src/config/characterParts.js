@@ -37,9 +37,11 @@ export const PALETTE = [
   '#e3262f', // rosso
   '#ff8a1f', // arancio
   '#ffc83d', // oro
-  '#16a34a', // verde
+  '#3dff7f', // verde neon
   '#1f4fd8', // blu
   '#7d3cc8', // viola
+  '#8a5a3b', // marrone
+  '#e26bb0', // rosa
 ]
 
 // Colori di partenza (calcolati dalla lista sopra): { hair: '#1b1b1f', top: '#1f4fd8', ... }

@@ -1,7 +1,9 @@
 # Gym App — istruzioni del progetto
 
 App web per la palestra, pensata prima di tutto per il telefono e installabile come PWA.
-Prima schermata: **"Il mio personaggio"**, un personaggio 3D da ruotare e personalizzare nei colori.
+Schermate: **Home** (personaggio 3D a tutto schermo con nuvoletta di frasi), **Personalizza** (stili e
+colori) ed **Esercizio** (tutorial con serie/ripetizioni/recupero). Tema scuro verde neon e tema chiaro
+invertito.
 
 L'utente è un graphic designer alle prime armi con la programmazione:
 - spiega in breve, in italiano, cosa fai a ogni passo e perché;
@@ -41,26 +43,51 @@ public/
   icons/                    icone PWA (192, 512, maskable, apple-touch-icon)
 src/
   main.jsx                  avvio dell'app
-  App.jsx                   componente principale (per ora una sola schermata)
-  styles.css                tutti gli stili, colori come variabili in :root
+  App.jsx                   scelte del personaggio (colori, stile) + quale schermata mostrare
+  styles.css                tutti gli stili; colori dei temi scuro/chiaro come variabili in :root
   config/
-    characterParts.js       ⭐ UNICO file con: parti, nomi da cercare nel GLB, palette,
-                               colori di default, percorso del modello, nomi dell'animazione idle
+    characterParts.js       ⭐ parti, nomi da cercare nel GLB, palette, colori di default, modello, idle
+    wardrobe.js             ⭐ guardaroba: stili di capelli, maglie, pantaloni, scarpe, accessori
+    phrases.js              ⭐ le frasi della nuvoletta (+ ogni quanto cambiano)
+    exercises.js            ⭐ esercizi: passi, errore comune, esecuzione consigliata, limiti − / +
   hooks/
+    useLocalState.js        come useState ma salvato in localStorage
     useSavedColors.js       colori in localStorage (chiave gymapp.characterColors) + reset
+    useTheme.js             tema chiaro/scuro (data-theme su <html>, chiave gymapp.theme)
     useModelExists.js       controlla se il GLB esiste (richiesta HEAD)
   three/
-    CharacterViewer.jsx     Canvas, luci, ombra a terra, rotazione e zoom limitati
+    Hero3D.jsx              personaggio pronto all'uso: GLB o manichino, attesa, errori
+    CharacterViewer.jsx     Canvas, luci, ombra, rotazione/zoom; inquadrature 'full' e 'close'
     GlbCharacter.jsx        carica il GLB, trova le parti, applica i colori, scala, avvia idle
     findPart.js             riconosce la parte dal nome di materiale o mesh
-    Mannequin.jsx           manichino di capsule e sfere con le stesse parti
+    Mannequin.jsx           manichino che cambia forma in base allo stile scelto
     ErrorBoundary.jsx       se il GLB è rotto → manichino + messaggio
   screens/
-    MyCharacter.jsx         schermata "Il mio personaggio"
-    ColorPanel.jsx          scelta parte + 8 colori + selettore libero
+    Home.jsx                personaggio a tutto schermo, nuvoletta, allenamento di oggi, menu
+    ThoughtBubble.jsx       nuvoletta: frasi mescolate, nessuna ripetizione finché non escono tutte
+    Customize.jsx           sezione → stile → colore; pannello che scorre, "Salva" fisso
+    Exercise.jsx            serie/ripetizioni/recupero modificabili + consigliata, passi, errore
+    Icons.jsx               icone SVG
     LoadingOverlay.jsx      schermata di attesa con percentuale
 vite.config.js              React + PWA; base './' per funzionare anche in sottocartella
 ```
+
+## Regole di layout per il telefono
+
+- L'app è alta esattamente come lo schermo (`100dvh`): **la pagina non scorre**, scorrono solo le
+  parti interne (`.sheet-scroll`).
+- I pulsanti di conferma stanno in una `.footer-bar` **fuori** dalla parte che scorre: restano
+  sempre visibili in basso (anche con la "tacca" dell'iPhone, grazie a `safe-area-inset`).
+- Pulsanti e caselle toccabili almeno 44×44 px.
+
+## Dati salvati sul telefono (localStorage)
+
+| Chiave | Contenuto |
+|---|---|
+| `gymapp.characterColors` | colori delle parti |
+| `gymapp.wardrobe` | stili scelti (capelli, maglia, pantaloni, scarpe, accessori) |
+| `gymapp.theme` | `dark` o `light` |
+| `gymapp.plan.<id esercizio>` | serie, ripetizioni e recupero scelti dall'utente |
 
 ## Convenzione dei nomi dei materiali
 

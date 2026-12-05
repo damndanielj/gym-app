@@ -1,0 +1,51 @@
+// Il personaggio 3D pronto all'uso, uguale in tutte le schermate:
+// - se esiste public/models/character.glb mostra quello (con schermata di attesa ed errori)
+// - altrimenti mostra il manichino, che cambia forma in base allo stile scelto
+import { Suspense, useCallback, useState } from 'react'
+import CharacterViewer from './CharacterViewer.jsx'
+import Mannequin from './Mannequin.jsx'
+import GlbCharacter from './GlbCharacter.jsx'
+import ErrorBoundary from './ErrorBoundary.jsx'
+import LoadingOverlay from '../screens/LoadingOverlay.jsx'
+import useModelExists from '../hooks/useModelExists.js'
+import { PARTS } from '../config/characterParts.js'
+
+export default function Hero3D({ colors, wardrobe, view = 'full', className = '', children }) {
+  const modelStatus = useModelExists() // 'checking' | 'yes' | 'no'
+  const [loadError, setLoadError] = useState(false)
+  const [missingParts, setMissingParts] = useState([])
+
+  // Il modello GLB dice quali parti ha trovato: avvisiamo se manca una parte modificabile
+  const handlePartsFound = useCallback((found) => {
+    setMissingParts(PARTS.filter((p) => p.editable && !found.includes(p.id)).map((p) => p.label))
+  }, [])
+
+  const mannequin = <Mannequin colors={colors} wardrobe={wardrobe} />
+
+  return (
+    <section className={`stage ${className}`} aria-label="Personaggio 3D: trascina per ruotarlo">
+      <CharacterViewer view={view}>
+        {modelStatus === 'no' && mannequin}
+        {modelStatus === 'yes' && (
+          <ErrorBoundary fallback={mannequin} onError={() => setLoadError(true)}>
+            <Suspense fallback={null}>
+              <GlbCharacter colors={colors} onPartsFound={handlePartsFound} />
+            </Suspense>
+          </ErrorBoundary>
+        )}
+      </CharacterViewer>
+
+      <LoadingOverlay checking={modelStatus === 'checking'} />
+
+      {loadError && (
+        <p className="notice" role="alert">
+          Non sono riuscito a caricare il modello 3D. Ti mostro il manichino provvisorio.
+        </p>
+      )}
+      {!loadError && missingParts.length > 0 && (
+        <p className="notice">Nel modello non trovo: {missingParts.join(', ')}. Controlla i nomi in characterParts.js.</p>
+      )}
+      {children}
+    </section>
+  )
+}

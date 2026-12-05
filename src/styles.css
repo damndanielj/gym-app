@@ -1,14 +1,37 @@
-/* Colori dell'app in un unico posto (variabili CSS) */
-:root {
-  --bg: #14100d;
-  --panel: #1d1713;
-  --card: #2a211b;
-  --line: #43362c;
-  --ink: #f6eee6;
-  --mute: #b9a898;
-  --accent: #ff4a3d;
-  --gold: #ffc83d;
+/* =========================================================
+   Colori dell'app: un set per il tema scuro e uno per il chiaro.
+   Il tema si sceglie con data-theme sul tag <html> (vedi useTheme.js).
+   ========================================================= */
+:root,
+:root[data-theme='dark'] {
+  --bg: #08090a;          /* sfondo */
+  --surface: #121513;     /* schede e pannelli */
+  --glass: rgba(18, 21, 19, 0.85); /* pulsanti sopra il 3D */
+  --line: #2a312c;        /* bordi */
+  --text: #f2f5f2;        /* testo principale */
+  --muted: #9ba69f;       /* testo secondario */
+  --accent: #3dff7f;      /* verde neon */
+  --accent-text: #3dff7f; /* testo in evidenza */
+  --on-accent: #08090a;   /* testo sopra il verde */
+  --aura: rgba(61, 255, 127, 0.28);
+  --track: #252b27;       /* barre vuote */
   color-scheme: dark;
+}
+
+/* Tema chiaro: tutto al contrario, fondo verde e testi/pulsanti neri */
+:root[data-theme='light'] {
+  --bg: #5cff8a;
+  --surface: #f4fff6;
+  --glass: rgba(255, 255, 255, 0.6);
+  --line: rgba(10, 10, 10, 0.18);
+  --text: #0a0a0a;
+  --muted: #24442f;
+  --accent: #0a0a0a;
+  --accent-text: #0a0a0a;
+  --on-accent: #5cff8a;
+  --aura: rgba(255, 255, 255, 0.7);
+  --track: rgba(10, 10, 10, 0.15);
+  color-scheme: light;
 }
 
 * {
@@ -24,237 +47,44 @@ body,
 
 body {
   background: var(--bg);
-  color: var(--ink);
+  color: var(--text);
   font: 16px/1.5 system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
-  /* evita lo zoom involontario con il doppio tocco sui pulsanti */
-  touch-action: manipulation;
+  touch-action: manipulation; /* niente zoom involontario col doppio tocco */
+  -webkit-tap-highlight-color: transparent;
+  overflow: hidden; /* scorrono solo le parti interne, non tutta la pagina */
 }
 
-h1 {
-  margin: 0;
-  font-size: 26px;
-  line-height: 1.1;
-}
-
-button {
+button,
+input {
   font: inherit;
   color: inherit;
 }
 
-/* ---------- Schermata: telefono = una colonna (3D sopra, pannello sotto) ---------- */
-.screen {
-  height: 100%;
-  display: grid;
-  /* titolo | area 3D | pannello (prende lo spazio rimanente e scorre se serve) */
-  grid-template-rows: auto minmax(320px, 58svh) minmax(0, 1fr);
-  /* rispetta i bordi arrotondati e la "tacca" dei telefoni */
-  padding-top: env(safe-area-inset-top, 0px);
-}
-
-.screen-head {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  padding: 14px max(16px, env(safe-area-inset-right, 0px)) 10px max(16px, env(safe-area-inset-left, 0px));
-}
-
-/* ---------- Area 3D ---------- */
-.stage {
-  position: relative;
-  min-height: 0;
-  background: radial-gradient(ellipse at 50% 40%, #4a2e1f 0%, #241811 55%, var(--bg) 85%);
-  /* il trascinamento sul 3D non deve far scorrere la pagina */
-  touch-action: none;
-}
-
-.stage canvas {
-  display: block;
-}
-
-.hint {
-  position: absolute;
-  left: 50%;
-  bottom: 10px;
-  transform: translateX(-50%);
-  margin: 0;
-  padding: 5px 12px;
-  border-radius: 20px;
-  background: rgba(0, 0, 0, 0.5);
-  font-size: 13px;
-  white-space: nowrap;
-  pointer-events: none;
-}
-
-/* ---------- Schermata di attesa e avvisi sopra il 3D ---------- */
-.loading {
-  position: absolute;
-  inset: 0;
-  display: grid;
-  place-content: center;
-  justify-items: center;
-  gap: 12px;
-  background: rgba(20, 16, 13, 0.85);
-  font-weight: 700;
-}
-
-.loading p {
-  margin: 0;
-}
-
-.spinner {
-  width: 42px;
-  height: 42px;
-  border-radius: 50%;
-  border: 4px solid var(--line);
-  border-top-color: var(--gold);
-  animation: spin 0.9s linear infinite;
-}
-
-@keyframes spin {
-  to {
-    transform: rotate(360deg);
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .spinner {
-    animation-duration: 3s;
-  }
-}
-
-.notice {
-  position: absolute;
-  left: 12px;
-  right: 12px;
-  bottom: 48px; /* sopra il suggerimento, senza coprire la testa del personaggio */
-  margin: 0;
-  padding: 10px 12px;
-  border-radius: 10px;
-  background: rgba(20, 16, 13, 0.9);
-  border: 2px solid var(--gold);
-  font-size: 14px;
-}
-
-.notice.error {
-  border-color: var(--accent);
-}
-
-/* ---------- Pulsanti ---------- */
-.btn {
-  min-height: 44px; /* misura minima comoda per il dito */
-  padding: 0 16px;
-  border-radius: 10px;
-  border: 2px solid var(--line);
-  background: var(--card);
-  font-weight: 700;
+button {
   cursor: pointer;
 }
 
-.btn.danger {
-  background: var(--accent);
-  border-color: var(--accent);
-  color: #fff;
-}
-
-button:focus-visible,
-.swatch:focus-within {
-  outline: 3px solid var(--gold);
+:focus-visible {
+  outline: 3px solid var(--accent-text);
   outline-offset: 2px;
 }
 
-/* ---------- Pannello colori ---------- */
-.panel {
-  overflow-y: auto;
-  background: var(--panel);
-  border-top: 2px solid var(--line);
-  padding: 14px max(16px, env(safe-area-inset-right, 0px)) calc(20px + env(safe-area-inset-bottom, 0px)) max(16px, env(safe-area-inset-left, 0px));
+h1,
+h2 {
+  margin: 0;
+  line-height: 1.1;
+  letter-spacing: -0.02em;
 }
 
-/* Parti in riga: su schermi stretti scorrono di lato */
-.parts {
-  display: flex;
-  gap: 8px;
-  overflow-x: auto;
-  padding-bottom: 4px;
-  scrollbar-width: none;
-}
-
-.part-chip {
-  flex: none;
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  min-height: 44px;
-  padding: 0 14px 0 10px;
-  border-radius: 22px;
-  border: 2px solid var(--line);
-  background: var(--card);
-  font-weight: 700;
-  font-size: 15px;
-  cursor: pointer;
-}
-
-.part-chip[aria-selected='true'] {
-  border-color: var(--gold);
-  background: #3a2c22;
-}
-
-.dot {
-  width: 20px;
-  height: 20px;
-  border-radius: 50%;
-  border: 2px solid rgba(255, 255, 255, 0.35);
-}
-
-.panel-label {
-  margin: 14px 0 10px;
-  font-weight: 700;
-}
-
-.hex {
-  color: var(--mute);
-  font-weight: 400;
-  font-size: 14px;
-  margin-left: 6px;
-}
-
-/* 9 cerchi: 8 colori + quello libero */
-.swatches {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(44px, 1fr));
-  gap: 10px;
-  max-width: 560px;
-}
-
-.swatch {
-  aspect-ratio: 1;
-  min-width: 44px;
-  border-radius: 50%;
-  border: 3px solid rgba(255, 255, 255, 0.18);
-  cursor: pointer;
-  padding: 0;
-}
-
-.swatch[aria-pressed='true'] {
-  border-color: var(--gold);
-  box-shadow: 0 0 0 3px var(--bg) inset;
-}
-
-/* Cerchio "arcobaleno" che apre il selettore colore del sistema */
-.swatch.custom {
+/* L'app occupa esattamente l'altezza dello schermo (dvh = altezza reale sul telefono).
+   Su schermi grandi resta una colonna larga come un telefono, al centro. */
+.app {
+  height: 100dvh;
+  max-width: 520px;
+  margin: 0 auto;
   position: relative;
-  display: block;
-  background: conic-gradient(red, yellow, lime, cyan, blue, magenta, red);
-}
-
-.swatch.custom input {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  opacity: 0;
-  cursor: pointer;
+  overflow: hidden;
+  background: var(--bg);
 }
 
 /* Testo leggibile solo dai lettori di schermo */
@@ -267,24 +97,685 @@ button:focus-visible,
   white-space: nowrap;
 }
 
-/* Schermi larghi (tablet orizzontale, computer): 3D a sinistra, pannello a destra */
-@media (min-width: 900px) {
-  .screen {
-    grid-template-columns: minmax(0, 1.4fr) minmax(340px, 1fr);
-    grid-template-rows: auto minmax(0, 1fr);
+/* ---------- Pulsanti ---------- */
+.btn-primary {
+  width: 100%;
+  min-height: 54px;
+  border: 0;
+  border-radius: 18px;
+  background: var(--accent);
+  color: var(--on-accent);
+  font-weight: 800;
+  font-size: 16px;
+}
+
+.icon-btn {
+  width: 44px;
+  height: 44px;
+  flex: none;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  border: 1px solid var(--line);
+  background: var(--glass);
+  color: var(--text);
+}
+
+.pill {
+  min-height: 44px;
+  padding: 0 14px;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  border-radius: 999px;
+  border: 1px solid var(--line);
+  background: var(--glass);
+  font-weight: 600;
+  font-size: 14px;
+}
+
+.label {
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+/* Barra fissa in basso con il pulsante di conferma: non scorre mai via */
+.footer-bar {
+  flex: none;
+  padding: 12px 16px calc(12px + env(safe-area-inset-bottom));
+  background: var(--bg);
+  border-top: 1px solid var(--line);
+}
+
+/* =========================================================
+   Area 3D (in tutte le schermate)
+   ========================================================= */
+.stage {
+  position: relative;
+  overflow: hidden;
+  /* alone luminoso dietro al personaggio */
+  background: radial-gradient(closest-side at 50% 55%, var(--aura), transparent 100%), var(--bg);
+}
+
+.stage canvas {
+  touch-action: none; /* il dito ruota il personaggio, non scorre la pagina */
+}
+
+.loading {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: 12px;
+  background: var(--bg);
+  font-weight: 700;
+}
+
+.loading p {
+  margin: 0;
+}
+
+.spinner {
+  width: 42px;
+  height: 42px;
+  border-radius: 50%;
+  border: 4px solid var(--line);
+  border-top-color: var(--accent-text);
+  animation: spin 0.9s linear infinite;
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
   }
-  .screen-head {
-    grid-column: 1 / -1;
+}
+
+.notice {
+  position: absolute;
+  left: 12px;
+  right: 12px;
+  bottom: 12px;
+  margin: 0;
+  padding: 10px 12px;
+  border-radius: 12px;
+  background: var(--surface);
+  border: 2px solid var(--accent-text);
+  font-size: 14px;
+  z-index: 2;
+}
+
+/* =========================================================
+   HOME: personaggio a tutto schermo, interfaccia sopra
+   ========================================================= */
+.home {
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+}
+
+.home .stage {
+  position: absolute;
+  inset: 0;
+}
+
+/* Le parti sopra il 3D: lasciano passare il dito al 3D dove sono vuote */
+.home-top,
+.home-side,
+.home-bottom,
+.thought {
+  position: absolute;
+  z-index: 1;
+}
+
+.home-top {
+  top: calc(12px + env(safe-area-inset-top));
+  left: 16px;
+  right: 16px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+}
+
+.level {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 5px 14px 5px 5px;
+  border-radius: 999px;
+  border: 1px solid var(--line);
+  background: var(--glass);
+}
+
+.level-ring {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  border: 3px solid var(--accent-text);
+  display: grid;
+  place-items: center;
+  font-weight: 800;
+}
+
+.level small {
+  display: block;
+  font-size: 11px;
+  letter-spacing: 0.06em;
+  color: var(--muted);
+  line-height: 1.2;
+}
+
+.level strong {
+  font-size: 14px;
+  line-height: 1.2;
+}
+
+.home-title {
+  position: absolute;
+  z-index: 1;
+  top: calc(72px + env(safe-area-inset-top));
+  left: 20px;
+  right: 20px;
+  pointer-events: none;
+}
+
+.home-title h1 {
+  font-size: 34px;
+  margin-top: 2px;
+}
+
+.home-title .label {
+  color: var(--accent-text);
+}
+
+/* Nuvoletta del pensiero */
+.thought {
+  top: calc(130px + env(safe-area-inset-top));
+  left: 50%;
+  transform: translateX(-50%);
+  width: min(300px, calc(100% - 96px));
+  padding: 12px 16px;
+  border-radius: 24px;
+  border: 2px solid #0a0a0a;
+  background: #ffffff;
+  color: #0a0a0a;
+  text-align: left;
+  font-weight: 650;
+  font-size: 15px;
+  line-height: 1.3;
+  animation: pop 0.35s ease-out;
+}
+
+/* le due "bolle" che scendono verso la testa */
+.thought::before,
+.thought::after {
+  content: '';
+  position: absolute;
+  border-radius: 50%;
+  border: 2px solid #0a0a0a;
+  background: #ffffff;
+}
+
+.thought::before {
+  width: 14px;
+  height: 14px;
+  left: 42%;
+  bottom: -20px;
+}
+
+.thought::after {
+  width: 8px;
+  height: 8px;
+  left: 46%;
+  bottom: -32px;
+}
+
+@keyframes pop {
+  from {
+    opacity: 0;
+    transform: translateX(-50%) scale(0.92);
   }
-  .stage {
-    grid-row: 2;
+}
+
+.home-side {
+  right: 16px;
+  top: 42%;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.side-btn {
+  width: 50px;
+  height: 50px;
+  display: grid;
+  place-items: center;
+  border-radius: 16px;
+  border: 1px solid var(--line);
+  background: var(--glass);
+  color: var(--text);
+}
+
+.side-btn.primary {
+  background: var(--accent);
+  color: var(--on-accent);
+  border-color: transparent;
+}
+
+.home-bottom {
+  left: 16px;
+  right: 16px;
+  bottom: calc(14px + env(safe-area-inset-bottom));
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.hint {
+  margin: 0;
+  text-align: center;
+  font-size: 12px;
+  color: var(--muted);
+  pointer-events: none;
+}
+
+.today {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 14px 14px 14px 18px;
+  border-radius: 22px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+}
+
+.today div {
+  flex: 1;
+  min-width: 0;
+}
+
+.today small {
+  display: block;
+  font-size: 12px;
+  color: var(--muted);
+}
+
+.today strong {
+  display: block;
+  font-size: 19px;
+  line-height: 1.25;
+}
+
+.today button {
+  min-height: 48px;
+  padding: 0 22px;
+  border: 0;
+  border-radius: 16px;
+  background: var(--accent);
+  color: var(--on-accent);
+  font-weight: 800;
+}
+
+.tabbar {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  height: 64px;
+  border-radius: 22px;
+  border: 1px solid var(--line);
+  background: var(--glass);
+}
+
+.tabbar button {
+  border: 0;
+  background: none;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  font-size: 11px;
+  color: var(--muted);
+}
+
+.tabbar button[aria-current='page'] {
+  color: var(--accent-text);
+  font-weight: 700;
+}
+
+/* =========================================================
+   Schermate con pannello: PERSONALIZZA ed ESERCIZIO
+   intestazione fissa · 3D · contenuto che scorre · pulsante fisso
+   ========================================================= */
+.sheet-screen {
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+}
+
+.sheet-head {
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: calc(10px + env(safe-area-inset-top)) 16px 10px;
+}
+
+.sheet-head h1 {
+  font-size: 18px;
+}
+
+.sheet-screen .stage {
+  flex: none;
+  height: 34dvh;
+  min-height: 190px;
+}
+
+/* il pannello che "sale" dal basso */
+.sheet {
+  flex: 1;
+  min-height: 0; /* indispensabile perché la parte interna possa scorrere */
+  display: flex;
+  flex-direction: column;
+  background: var(--surface);
+  border-radius: 26px 26px 0 0;
+  border-top: 1px solid var(--line);
+}
+
+.sheet .footer-bar {
+  background: var(--surface);
+}
+
+.grabber {
+  flex: none;
+  width: 40px;
+  height: 5px;
+  margin: 10px auto 4px;
+  border-radius: 3px;
+  background: var(--line);
+}
+
+/* la parte che scorre */
+.sheet-scroll {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
+  padding: 8px 16px 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+/* ---------- Personalizza ---------- */
+.cats {
+  flex: none;
+  display: flex;
+  gap: 8px;
+  overflow-x: auto;
+  padding: 6px 16px 4px;
+  scrollbar-width: none;
+}
+
+.chip {
+  flex: none;
+  min-height: 44px;
+  padding: 0 14px;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  border-radius: 999px;
+  border: 1px solid var(--line);
+  background: transparent;
+  font-weight: 600;
+  font-size: 14px;
+}
+
+.chip[aria-selected='true'] {
+  background: var(--text);
+  color: var(--bg);
+  border-color: var(--text);
+}
+
+.dot {
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  border: 2px solid var(--line);
+}
+
+.row-title {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+
+.row-title strong {
+  font-size: 13px;
+  color: var(--accent-text);
+}
+
+.tiles {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.tile {
+  min-height: 46px;
+  padding: 4px 6px;
+  border-radius: 14px;
+  border: 1px solid var(--line);
+  background: var(--bg);
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.2;
+}
+
+.tile[aria-pressed='true'] {
+  background: var(--accent);
+  color: var(--on-accent);
+  border-color: var(--accent);
+}
+
+.swatches {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.swatch {
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  border: 2px solid var(--line);
+  position: relative;
+}
+
+.swatch[aria-pressed='true'] {
+  border: 3px solid var(--surface);
+  box-shadow: 0 0 0 3px var(--accent-text);
+}
+
+/* selettore colore libero: l'input vero è invisibile e copre il cerchio */
+.swatch.custom {
+  display: grid;
+  place-items: center;
+  border-style: dashed;
+  border-color: var(--muted);
+  color: var(--muted);
+  overflow: hidden;
+  cursor: pointer;
+}
+
+.swatch.custom input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.hex {
+  font: 13px ui-monospace, monospace;
+  color: var(--muted);
+}
+
+.small-note {
+  margin: 0;
+  font-size: 12px;
+  color: var(--muted);
+}
+
+/* ---------- Esercizio ---------- */
+.ex-title h1 {
+  font-size: 28px;
+}
+
+.ex-title p {
+  margin: 4px 0 0;
+  font-size: 13px;
+  color: var(--muted);
+}
+
+.params {
+  border-radius: 18px;
+  border: 1px solid var(--line);
+  background: var(--bg);
+  padding: 2px 14px;
+}
+
+.param {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 56px;
+  gap: 8px;
+}
+
+.param + .param {
+  border-top: 1px solid var(--line);
+}
+
+.param > span {
+  font-weight: 600;
+}
+
+.stepper {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.stepper button {
+  width: 44px;
+  height: 44px;
+  border-radius: 14px;
+  border: 1px solid var(--line);
+  background: var(--surface);
+  font-size: 22px;
+  line-height: 1;
+}
+
+.stepper button.plus {
+  background: var(--accent);
+  color: var(--on-accent);
+  border-color: transparent;
+}
+
+.stepper output {
+  min-width: 64px;
+  text-align: center;
+  font-weight: 800;
+  font-size: 20px;
+}
+
+.stepper output.changed {
+  color: var(--accent-text);
+}
+
+.recommended {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-top: -6px;
+  font-size: 13px;
+  line-height: 1.4;
+}
+
+.recommended span {
+  color: var(--muted);
+}
+
+.recommended button {
+  flex: none;
+  min-height: 36px;
+  padding: 0 12px;
+  border-radius: 10px;
+  border: 1px solid var(--line);
+  background: transparent;
+  color: var(--accent-text);
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.steps {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  font-size: 15px;
+  line-height: 1.4;
+}
+
+.steps li {
+  display: flex;
+  gap: 12px;
+}
+
+.steps b {
+  flex: none;
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: var(--accent);
+  color: var(--on-accent);
+  font-size: 13px;
+}
+
+.warning {
+  display: flex;
+  gap: 12px;
+  padding: 12px 14px;
+  border-radius: 16px;
+  border: 1px solid var(--line);
+  background: var(--bg);
+  font-size: 14px;
+  line-height: 1.4;
+}
+
+.warning svg {
+  flex: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .spinner {
+    animation-duration: 3s;
   }
-  .panel {
-    grid-row: 2;
-    border-top: 0;
-    border-left: 2px solid var(--line);
-  }
-  .parts {
-    flex-wrap: wrap;
+  .thought {
+    animation: none;
   }
 }
