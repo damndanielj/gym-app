@@ -202,6 +202,14 @@ Nota: su `http://192.168…` l'app funziona, ma l'**installazione come PWA** e l
 richiedono HTTPS. Si provano solo dopo averla pubblicata su un sito HTTPS (Netlify, Vercel,
 GitHub Pages) oppure in locale su `localhost` con `npm run preview`.
 
+## App online (GitHub Pages)
+
+- Indirizzo: **https://damndanielj.github.io/gym-app/** (repository pubblico).
+- Si aggiorna da sola: a ogni push su `main` il flusso `.github/workflows/pages.yml` fa
+  `npm ci` + `npm run build` e pubblica `dist/` (1-2 minuti). Si segue nella scheda Actions.
+- Sull'iPhone: aprila in Safari → Condividi → "Aggiungi alla schermata Home": si apre a tutto
+  schermo come un'app e funziona anche offline.
+
 ## Anteprima online
 
 L'anteprima di claude.ai non accetta file `.glb`: per lei si fa una build a parte con il modello in

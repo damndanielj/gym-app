@@ -34,16 +34,22 @@ const tmpTarget = new Vector3()
 const tmpDir = new Vector3()
 const tmpGoalDir = new Vector3()
 
+// In home l'interfaccia (titolo, nuvoletta, scheda in basso) ha altezza fissa: su schermi bassi
+// (es. Safari con le barre) allontaniamo la telecamera perché l'eroe stia nello spazio libero.
+const homeDistance = (height) => FOCUS.home.distance * Math.min(1.45, Math.max(1, 780 / height))
+
 // Muove la telecamera verso l'inquadratura scelta, con un'animazione morbida
 function CameraRig({ focus, faceZoom }) {
   const controls = useThree((s) => s.controls)
   const camera = useThree((s) => s.camera)
+  const height = useThree((s) => s.size.height)
   const goal = useRef(null)
 
-  // a ogni cambio di inquadratura parte una nuova animazione
+  // a ogni cambio di inquadratura (o di altezza dello schermo) parte una nuova animazione
   useEffect(() => {
-    goal.current = FOCUS[focus] || FOCUS.full
-  }, [focus])
+    const f = FOCUS[focus] || FOCUS.full
+    goal.current = focus === 'home' ? { ...f, distance: homeDistance(height) } : f
+  }, [focus, height])
 
   // se l'utente tocca lo schermo, l'animazione si ferma e comanda lui
   useEffect(() => {
@@ -55,7 +61,7 @@ function CameraRig({ focus, faceZoom }) {
 
   useFrame((_, dt) => {
     if (!controls) return
-    const base = FOCUS[focus] || FOCUS.full
+    const base = focus === 'home' ? { ...FOCUS.home, distance: homeDistance(height) } : FOCUS[focus] || FOCUS.full
 
     if (goal.current) {
       // avvicinamento graduale (più è vicino, più rallenta)
