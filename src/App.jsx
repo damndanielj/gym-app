@@ -10,10 +10,12 @@ import Congrats from './screens/Congrats.jsx'
 import Splash from './screens/Splash.jsx'
 import Library from './screens/Library.jsx'
 import Profile from './screens/Profile.jsx'
+import Radio from './screens/Radio.jsx'
 import useSavedColors from './hooks/useSavedColors.js'
 import useLocalState from './hooks/useLocalState.js'
 import useTheme from './hooks/useTheme.js'
 import useProgress from './hooks/useProgress.js'
+import useRadio from './hooks/useRadio.js'
 import { DEFAULT_WARDROBE, isValidWardrobe } from './config/wardrobe.js'
 import { routineFor } from './config/exercises.js'
 
@@ -30,6 +32,10 @@ export default function App() {
   const { info } = progress
   // la routine di oggi: cambia ogni volta che se ne finisce una
   const routine = routineFor(progress.routineIndex)
+  // radio: un solo lettore per tutta l'app (la musica continua cambiando schermata)
+  const radio = useRadio()
+  const [showRadio, setShowRadio] = useState(false)
+  const openRadio = () => setShowRadio(true)
 
   // schermata attuale: home | customize | preview | exercise (step) | congrats | library | profile
   const [screen, setScreen] = useState({ name: 'home' })
@@ -97,6 +103,8 @@ export default function App() {
           onCustomize={() => go('customize')}
           onStartRoutine={() => go('preview')}
           onTab={go}
+          radio={radio}
+          onRadio={openRadio}
         />
       )}
       {screen.name === 'library' && <Library plans={plans} onPick={startSingle} onTab={go} />}
@@ -132,11 +140,14 @@ export default function App() {
           onPlan={(id, plan) => setPlans((p) => ({ ...p, [id]: plan }))}
           onBack={session.isRoutine ? goHome : () => go('library')}
           onComplete={(setsDone, kgDone) => completeStep(screen.step, setsDone, kgDone)}
+          radio={radio}
+          onRadio={openRadio}
         />
       )}
       {screen.name === 'congrats' && (
         <Congrats colors={colors} wardrobe={wardrobe} body={body} summary={screen.summary} progress={progress} onHome={goHome} />
       )}
+      {showRadio && <Radio radio={radio} onClose={() => setShowRadio(false)} />}
       {splash !== 'off' && <Splash leaving={splash === 'leaving'} />}
     </div>
   )

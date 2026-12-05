@@ -5,13 +5,14 @@ import Hero3D from '../three/Hero3D.jsx'
 import ThoughtBubble from './ThoughtBubble.jsx'
 import Evolution from './Evolution.jsx'
 import Tabbar from './Tabbar.jsx'
+import { RadioButton } from './Radio.jsx'
 import { IconMoon, IconPalette, IconRotate, IconSun, IconWarning } from './Icons.jsx'
 import { getExercise, routineMinutes, formatKg } from '../config/exercises.js'
 import { REST_DAYS_ALLOWED } from '../config/progress.js'
 import useModelExists from '../hooks/useModelExists.js'
 import { minutesLabel } from '../hooks/useNow.js'
 
-export default function Home({ colors, wardrobe, progress, body, routine, plans, theme, onToggleTheme, onCustomize, onStartRoutine, onTab }) {
+export default function Home({ colors, wardrobe, progress, body, routine, plans, theme, onToggleTheme, onCustomize, onStartRoutine, onTab, radio, onRadio }) {
   const [showEvolution, setShowEvolution] = useState(false)
   const { info, stats, streak, idleDays, lostDays, pendingStage, pendingHours } = progress
   const names = routine.map((id) => getExercise(id).name)
@@ -39,9 +40,12 @@ export default function Home({ colors, wardrobe, progress, body, routine, plans,
             <strong>{progress.stage.name}</strong>
           </span>
         </button>
-        <button className="icon-btn" onClick={onToggleTheme} aria-label={theme === 'light' ? 'Passa al tema scuro' : 'Passa al tema chiaro'}>
-          {theme === 'light' ? <IconMoon /> : <IconSun />}
-        </button>
+        <div className="top-actions">
+          <RadioButton radio={radio} onOpen={onRadio} />
+          <button className="icon-btn" onClick={onToggleTheme} aria-label={theme === 'light' ? 'Passa al tema scuro' : 'Passa al tema chiaro'}>
+            {theme === 'light' ? <IconMoon /> : <IconSun />}
+          </button>
+        </div>
       </div>
 
       <div className="home-title">

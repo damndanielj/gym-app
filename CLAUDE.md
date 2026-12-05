@@ -112,6 +112,7 @@ vite.config.js              React + PWA; base './' per funzionare anche in sotto
 | `gymapp.history` | allenamenti fatti: data, secondi, kg sollevati, esercizi, serie (ultimi 300) |
 | `gymapp.routineIndex` | numero della prossima routine (+1 a ogni routine finita) |
 | `gymapp.form` | forma mostrata e da quando ne è stata raggiunta una nuova (attesa di 12 ore) |
+| `gymapp.radio` | ultima stazione radio scelta |
 | `gymapp.decay` | livelli già tolti per l'ultima pausa (così non si tolgono due volte) |
 
 ## Livelli ed evoluzione
@@ -142,6 +143,15 @@ il personaggio l'animazione si ferma. In Home, avvicinandosi con lo zoom il punt
   scorrendo la lista: finita una routine, la prossima cambia.
 - Kg sollevati = serie × ripetizioni × peso. Finiscono nei Complimenti, nello storico, nel Profilo
   e nel riquadro "Forza" della Home (media degli ultimi 10 allenamenti).
+
+## Radio
+
+- Pulsante radio in Home (in alto) e nell'esercizio: apre il pannello con 5 generi (hip hop classic,
+  dance, reggae, house, trap USA). Un solo lettore per tutta l'app (`hooks/useRadio.js`): la musica
+  continua cambiando schermata; sull'iPhone compare nel Centro di controllo (Media Session).
+- Stazioni in `config/radio.js`, ognuna con un indirizzo di riserva. Solo stream **HTTPS**; alcune
+  radio (es. SomaFM) non si lasciano suonare dentro altri siti: provale sempre dall'app.
+- Non parte mai da sola (i browser lo vietano): la stazione scelta resta salvata in `gymapp.radio`.
 
 ## Movimenti 3D e timer
 

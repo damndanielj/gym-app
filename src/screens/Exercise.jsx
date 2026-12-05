@@ -10,6 +10,7 @@ import Hero3D from '../three/Hero3D.jsx'
 import { IconBack, IconTimer, IconWarning } from './Icons.jsx'
 import { LIMITS, exerciseSeconds, formatKg, getExercise, liftedKg, planFor } from '../config/exercises.js'
 import useNow, { formatTime } from '../hooks/useNow.js'
+import { RadioButton } from './Radio.jsx'
 
 // Valori modificabili con − e +. Negli esercizi a tempo le "ripetizioni" sono secondi;
 // il peso compare solo negli esercizi con i manubri (si parte da 0, passi di 2,5 kg).
@@ -34,7 +35,7 @@ const isValidPlan = (p, fields) =>
 // Breve vibrazione (solo sui telefoni che la supportano, es. Android)
 const buzz = (pattern) => navigator.vibrate?.(pattern)
 
-export default function Exercise({ list, step, colors, wardrobe, body, plans, startedAt, onPlan, onBack, onComplete }) {
+export default function Exercise({ list, step, colors, wardrobe, body, plans, startedAt, onPlan, onBack, onComplete, radio, onRadio }) {
   const ex = getExercise(list[step]) || getExercise('squat')
   const FIELDS = fieldsFor(ex)
   const rec = { ...ex.recommended, kg: 0 }
@@ -119,6 +120,7 @@ export default function Exercise({ list, step, colors, wardrobe, body, plans, st
         <h1>
           {single ? 'Esercizio singolo' : `Esercizio ${step + 1} di ${list.length}`}
         </h1>
+        <RadioButton radio={radio} onOpen={onRadio} />
         {/* tempo totale dall'inizio della routine */}
         <span className="time-chip" aria-label={`Tempo di allenamento ${formatTime(elapsedRoutine)}`}>
           <IconTimer />

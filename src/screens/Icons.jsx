@@ -90,3 +90,10 @@ export const IconCheck = () => (
     <path d="M5 12.5l4.5 4.5L19 7.5" />
   </svg>
 )
+export const IconRadio = () => (
+  <svg {...base}>
+    <rect x="3" y="8" width="18" height="12" rx="2" />
+    <path d="M7 8l10-5M15 14h2M7 12v4" />
+    <circle cx="10.5" cy="14" r="2" />
+  </svg>
+)
