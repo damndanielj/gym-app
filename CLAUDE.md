@@ -204,5 +204,10 @@ GitHub Pages) oppure in locale su `localhost` con `npm run preview`.
 
 ## Anteprima online
 
+L'anteprima di claude.ai non accetta file `.glb`: per lei si fa una build a parte con il modello in
+formato glTF JSON (stesso modello, dati dentro il file):
+`VITE_MODEL_FILE=character.json npx vite build --outDir <cartella>` e poi si converte
+`character.glb` → `models/character.json` (buffer incorporato in base64). L'app vera usa il `.glb`.
+
 La build (`dist/`) funziona anche dentro una sottocartella grazie a `base: './'`. L'anteprima
 condivisa come pagina claude.ai è solo per guardarla: lì il service worker non è attivo.

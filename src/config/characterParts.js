@@ -5,7 +5,8 @@
 
 // Percorso del modello 3D. Il file va messo in public/models/character.glb.
 // import.meta.env.BASE_URL tiene conto della cartella in cui è pubblicata l'app.
-export const MODEL_URL = `${import.meta.env.BASE_URL}models/character.glb`
+// VITE_MODEL_FILE serve solo per l'anteprima su claude.ai, che non accetta .glb (lì si usa la versione JSON)
+export const MODEL_URL = `${import.meta.env.BASE_URL}models/${import.meta.env.VITE_MODEL_FILE || 'character.glb'}`
 
 // Chiave usata per salvare i colori scelti nella memoria del browser (localStorage).
 export const STORAGE_KEY = 'gymapp.characterColors'
