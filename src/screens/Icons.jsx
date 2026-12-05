@@ -77,3 +77,16 @@ export const IconRotate = () => (
     <path d="M3 12a9 9 0 0 1 15.5-6.3L21 8M21 3v5h-5" />
   </svg>
 )
+
+export const IconTimer = () => (
+  <svg {...base} width={18} height={18}>
+    <circle cx="12" cy="13" r="8" />
+    <path d="M12 9v4l2.5 2.5M9 2h6" />
+  </svg>
+)
+
+export const IconCheck = () => (
+  <svg {...base}>
+    <path d="M5 12.5l4.5 4.5L19 7.5" />
+  </svg>
+)

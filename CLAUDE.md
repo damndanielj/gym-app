@@ -2,8 +2,10 @@
 
 App web per la palestra, pensata prima di tutto per il telefono e installabile come PWA.
 Schermate: **Home** (personaggio 3D a tutto schermo con nuvoletta di frasi e routine di 5 esercizi),
-**Personalizza** (stili e colori, la telecamera inquadra la parte modificata), **Esercizio** (routine
-passo per passo con serie/ripetizioni/recupero) ed **Evoluzione** (le 5 forme del corpo per livello). Tema scuro verde neon e tema chiaro
+**Personalizza** (stili e colori, la telecamera inquadra la parte modificata), **Resoconto** della routine,
+**Esercizio** (l'eroe mostra il movimento in 3D; cronometro della serie e recupero a conto alla rovescia),
+**Complimenti** a fine routine ed **Evoluzione** (le 5 forme del corpo per livello). All'apertura c'è
+una schermata di caricamento (in index.html e poi Splash.jsx). Tema scuro verde neon e tema chiaro
 invertito.
 
 L'utente è un graphic designer alle prime armi con la programmazione:
@@ -58,19 +60,24 @@ src/
     useSavedColors.js       colori in localStorage (chiave gymapp.characterColors) + reset
     useTheme.js             tema chiaro/scuro (data-theme su <html>, chiave gymapp.theme)
     useModelExists.js       controlla se il GLB esiste (richiesta HEAD)
+    useNow.js               ora attuale ogni 250 ms per i timer + formatTime (75 → "1:15")
   three/
     Hero3D.jsx              personaggio pronto all'uso: GLB o manichino, attesa, errori
     CharacterViewer.jsx     Canvas, luci, rotazione/zoom; inquadrature FOCUS (home, full, hair, top…)
     GlbCharacter.jsx        carica il GLB, trova le parti, applica i colori, scala, avvia idle
     findPart.js             riconosce la parte dal nome di materiale o mesh
-    Mannequin.jsx           manichino: forma dello stile + muscoli (muscle) + aura (legendary)
+    Mannequin.jsx           manichino con articolazioni: stile + muscoli + aura + movimenti esercizi
+    poses.js                ⭐ movimenti 3D degli esercizi (angoli di anca, ginocchio, spalla, gomito…)
     ErrorBoundary.jsx       se il GLB è rotto → manichino + messaggio
   screens/
     Home.jsx                personaggio a tutto schermo, nuvoletta, livello, routine, menu
     Evolution.jsx           pannello con le 5 forme: superate, attuale, da sbloccare
     ThoughtBubble.jsx       nuvoletta: frasi mescolate, nessuna ripetizione finché non escono tutte
     Customize.jsx           sezione → stile → colore; pannello che scorre, "Salva" fisso
-    Exercise.jsx            serie/ripetizioni/recupero modificabili + consigliata, passi, errore
+    RoutinePreview.jsx      resoconto prima di iniziare: elenco esercizi, minuti, serie, "Inizia"
+    Exercise.jsx            fasi: caricamento → pronto (valori modificabili) → serie (cronometro) → recupero
+    Congrats.jsx            fine routine: tempo totale, esercizi, serie, livelli guadagnati, nuova forma
+    Splash.jsx              schermata di caricamento all'apertura
     Icons.jsx               icone SVG
     LoadingOverlay.jsx      schermata di attesa con percentuale
 vite.config.js              React + PWA; base './' per funzionare anche in sottocartella
@@ -106,6 +113,16 @@ vite.config.js              React + PWA; base './' per funzionare anche in sotto
 In `CharacterViewer.jsx`, `FOCUS` dice per ogni sezione dove guardare (`target`) e da che distanza.
 In Personalizza la sezione aperta (capelli, maglia, …) sceglie l'inquadratura; se l'utente tocca
 il personaggio l'animazione si ferma. In Home, avvicinandosi con lo zoom il punto guardato sale verso il viso.
+
+## Movimenti 3D e timer
+
+- `three/poses.js`: ogni esercizio è una funzione `p → angoli` (p = 0 partenza, 1 massima contrazione).
+  Il manichino ripete il movimento con il ritmo di `secondsPerRep`; nelle pose in piedi i piedi
+  restano a terra da soli (`plantFeet`). Attrezzi: manubri, panca, panca con schienale, tappetino.
+- In "pronto" e durante la serie l'eroe si muove; durante il recupero sta fermo.
+- I timer usano `Date.now()` (non un contatore): restano giusti anche se il telefono va in pausa.
+  A fine recupero parte da sola la serie dopo, con una vibrazione dove supportata (Android).
+- Con un modello GLB vero i movimenti arriveranno dalle sue animazioni (clip con il nome dell'esercizio).
 
 ## Convenzione dei nomi dei materiali
 

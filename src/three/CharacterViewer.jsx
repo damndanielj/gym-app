@@ -10,8 +10,11 @@ import { Canvas, useFrame, useThree } from '@react-three/fiber'
 import { OrbitControls, ContactShadows } from '@react-three/drei'
 import { Vector3 } from 'three'
 
-// Inquadrature: punto guardato (target, in metri) e distanza della telecamera
+// Inquadrature: punto guardato (target, in metri), distanza della telecamera
+// e, se serve, da che direzione guardare (dir: x = lato, y = alto, z = davanti)
 export const FOCUS = {
+  exercise: { target: [0, 0.75, -0.15], distance: 4.2, dir: [0.8, 0.35, 0.7] },
+  celebrate: { target: [0, 1.0, 0], distance: 4.4 },
   home: { target: [0, 1.0, 0], distance: 7.2 },
   full: { target: [0, 0.95, 0], distance: 3.8 },
   hair: { target: [0, 1.68, 0], distance: 1.5 },
@@ -29,6 +32,7 @@ const FACE_Y = 1.62
 
 const tmpTarget = new Vector3()
 const tmpDir = new Vector3()
+const tmpGoalDir = new Vector3()
 
 // Muove la telecamera verso l'inquadratura scelta, con un'animazione morbida
 function CameraRig({ focus, faceZoom }) {
@@ -58,11 +62,14 @@ function CameraRig({ focus, faceZoom }) {
       const k = 1 - Math.exp(-dt * 6)
       tmpTarget.set(...goal.current.target)
       tmpDir.copy(camera.position).sub(controls.target).normalize()
+      // se l'inquadratura ha una direzione, la telecamera gira piano piano attorno al personaggio
+      if (goal.current.dir) tmpDir.lerp(tmpGoalDir.set(...goal.current.dir).normalize(), k).normalize()
       controls.target.lerp(tmpTarget, k)
       const dist = camera.position.distanceTo(controls.target)
       const newDist = dist + (goal.current.distance - dist) * k
       camera.position.copy(controls.target).addScaledVector(tmpDir, newDist)
-      if (controls.target.distanceTo(tmpTarget) < 0.002 && Math.abs(newDist - goal.current.distance) < 0.005) {
+      const turned = !goal.current.dir || tmpDir.distanceTo(tmpGoalDir) < 0.003
+      if (turned && controls.target.distanceTo(tmpTarget) < 0.002 && Math.abs(newDist - goal.current.distance) < 0.005) {
         goal.current = null
       }
     } else if (faceZoom) {
@@ -83,11 +90,14 @@ function CameraRig({ focus, faceZoom }) {
 
 export default function CharacterViewer({ focus = 'full', faceZoom = false, children }) {
   const start = FOCUS[focus] || FOCUS.full
+  // posizione iniziale della telecamera: davanti, oppure dalla direzione dell'inquadratura
+  const d = new Vector3(...(start.dir || [0, 0.026, 1])).normalize().multiplyScalar(start.distance)
+  const camPos = [start.target[0] + d.x, start.target[1] + d.y, start.target[2] + d.z]
   return (
     <Canvas
       // dpr: risoluzione massima 2× (oltre, sul telefono consuma batteria senza differenze visibili)
       dpr={[1, 2]}
-      camera={{ position: [start.target[0], start.target[1] + 0.1, start.distance], fov: 35 }}
+      camera={{ position: camPos, fov: 35 }}
       // niente ombre in tempo reale (costose): usiamo un'ombra morbida "finta" a terra
       shadows={false}
     >

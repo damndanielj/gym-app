@@ -10,10 +10,18 @@
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
     <title>Gym App</title>
+    <!-- schermata di avvio mostrata subito, prima che l'app sia scaricata (React la sostituisce) -->
+    <style>
+      .boot { position: fixed; inset: 0; display: flex; flex-direction: column; align-items: center;
+        justify-content: center; gap: 10px; background: #08090a; color: #f2f5f2;
+        font: 800 34px system-ui, -apple-system, sans-serif; }
+      .boot i { width: 84px; height: 84px; border-radius: 26px; background: #3dff7f; box-shadow: 0 0 40px rgba(61,255,127,.35); }
+      .boot b { color: #3dff7f; }
+    </style>
   </head>
   <body>
     <!-- React disegna tutta l'app dentro questo div -->
-    <div id="root"></div>
+    <div id="root"><div class="boot"><i></i><div>Gym <b>App</b></div></div></div>
     <script type="module" src="./src/main.jsx"></script>
   </body>
 </html>

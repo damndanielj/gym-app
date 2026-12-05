@@ -5,6 +5,7 @@
 import { useRef } from 'react'
 import { useFrame } from '@react-three/fiber'
 import { DEFAULT_WARDROBE } from '../config/wardrobe.js'
+import { getPose, repProgress, THIGH } from './poses.js'
 
 // Un pezzo del manichino: una mesh col colore della sua parte.
 // "part" è il nome della parte, usato anche come nome della mesh.
@@ -29,19 +30,125 @@ function Detail({ color, children, ...props }) {
 
 const DEG = Math.PI / 180
 
+// Un manubrio: barra + due dischi (si mette nella mano)
+function Dumbbell() {
+  return (
+    <group rotation={[0, 0, Math.PI / 2]}>
+      <Detail color="#9aa3a0">
+        <cylinderGeometry args={[0.015, 0.015, 0.28, 10]} />
+      </Detail>
+      {[-0.11, 0.11].map((y) => (
+        <Detail key={y} color="#1b1f1d" position={[0, y, 0]}>
+          <cylinderGeometry args={[0.06, 0.06, 0.06, 18]} />
+        </Detail>
+      ))}
+    </group>
+  )
+}
+
+// Attrezzi fissi a terra (panca, panca con schienale, tappetino)
+function Props({ list }) {
+  return (
+    <>
+      {list.includes('bench') && (
+        <group>
+          <Detail color="#26302b" position={[0, 0.44, -0.4]}>
+            <boxGeometry args={[0.32, 0.08, 1.15]} />
+          </Detail>
+          {[-0.85, 0.05].map((z) => (
+            <Detail key={z} color="#111" position={[0, 0.2, z]}>
+              <boxGeometry args={[0.22, 0.4, 0.08]} />
+            </Detail>
+          ))}
+        </group>
+      )}
+      {list.includes('seat') && (
+        <group>
+          <Detail color="#26302b" position={[0, 0.36, -0.48]}>
+            <boxGeometry args={[0.4, 0.08, 0.42]} />
+          </Detail>
+          <Detail color="#26302b" position={[0, 0.85, -0.72]} rotation={[-0.08, 0, 0]}>
+            <boxGeometry args={[0.36, 0.9, 0.07]} />
+          </Detail>
+          <Detail color="#111" position={[0, 0.16, -0.5]}>
+            <boxGeometry args={[0.22, 0.32, 0.22]} />
+          </Detail>
+        </group>
+      )}
+      {list.includes('mat') && (
+        <Detail color="#1d6b3c" position={[0, 0.005, -0.1]}>
+          <boxGeometry args={[0.7, 0.01, 2.1]} />
+        </Detail>
+      )}
+    </>
+  )
+}
+
+// Porta "value" verso "target" con un movimento morbido (k = 0…1)
+const ease = (value, target, k) => value + (target - value) * k
+
 // muscle: -0.15 (magro) … 0.45 (molto muscoloso), vedi config/progress.js
 // legendary: forma finale con aura verde neon
-export default function Mannequin({ colors, wardrobe = DEFAULT_WARDROBE, muscle = 0, legendary = false }) {
+// exercise: id dell'esercizio da mimare (vedi three/poses.js), oppure 'idle' / 'celebrate'
+// moving: true = ripete il movimento; false = resta fermo in posizione di partenza
+// tempo: secondi per ripetizione
+export default function Mannequin({
+  colors,
+  wardrobe = DEFAULT_WARDROBE,
+  muscle = 0,
+  legendary = false,
+  exercise = 'idle',
+  moving = false,
+  tempo = 3,
+}) {
+  const root = useRef()
   const body = useRef()
   const aura = useRef()
+  // articolazioni: [sinistra, destra]
+  const hips = [useRef(), useRef()]
+  const knees = [useRef(), useRef()]
+  const ankles = [useRef(), useRef()]
+  const shoulders = [useRef(), useRef()]
+  const elbows = [useRef(), useRef()]
+  const repTime = useRef(0) // secondi di movimento accumulati
   const m = 1 + muscle // fattore di spessore dei muscoli
+  const armOpen = Math.max(0, muscle) * 0.15 // con più muscoli le braccia stanno più larghe
 
-  // "Respiro" finto: il busto si muove di pochissimo
-  useFrame(({ clock }) => {
+  const props = getPose(exercise, 0).props
+
+  useFrame(({ clock }, dt) => {
     const t = clock.getElapsedTime()
+    // "Respiro" finto: il busto si muove di pochissimo
     if (body.current) body.current.scale.y = 1 + Math.sin(t * 1.8) * 0.008
     // l'aura "pulsa" leggermente
     if (aura.current) aura.current.scale.setScalar(1 + Math.sin(t * 4) * 0.03)
+
+    // Avanzamento della ripetizione: si muove solo se moving, altrimenti torna alla partenza
+    if (moving) repTime.current += Math.min(dt, 0.1)
+    else repTime.current = 0
+    const pose = getPose(exercise, repProgress(repTime.current, exercise === 'celebrate' ? 0.9 : tempo))
+
+    // movimento morbido verso la posa (anche quando si cambia esercizio)
+    const k = 1 - Math.exp(-dt * 12)
+    const r = root.current
+    if (!r) return
+    r.rotation.x = ease(r.rotation.x, pose.root.rx, k)
+    r.position.y = ease(r.position.y, pose.root.y, k)
+    r.position.z = ease(r.position.z, pose.root.z, k)
+    body.current.rotation.x = ease(body.current.rotation.x, pose.torso, k)
+    ;[0, 1].forEach((i) => {
+      const side = i === 0 ? -1 : 1
+      hips[i].current.rotation.x = ease(hips[i].current.rotation.x, pose.hip, k)
+      knees[i].current.rotation.x = ease(knees[i].current.rotation.x, pose.knee, k)
+      // la caviglia compensa: il piede resta parallelo al pavimento
+      ankles[i].current.rotation.x = ease(ankles[i].current.rotation.x, pose.plantFeet ? -(pose.hip + pose.knee) : 0, k)
+      const s = shoulders[i].current
+      s.rotation.x = ease(s.rotation.x, pose.shoulder.x, k)
+      s.rotation.z = ease(s.rotation.z, side * (pose.shoulder.z + armOpen), k)
+      const e = elbows[i].current
+      e.rotation.x = ease(e.rotation.x, pose.elbow.x, k)
+      e.rotation.z = ease(e.rotation.z, side * pose.elbow.z, k)
+    })
   })
 
   const { hair, top, pants, shoes } = wardrobe
@@ -64,27 +171,65 @@ export default function Mannequin({ colors, wardrobe = DEFAULT_WARDROBE, muscle 
 
   // Misure in metri: alto circa 1,8 m, piedi a y = 0, faccia verso +Z
   return (
-    <group>
-      {/* --- Gambe --- */}
-      {[-0.1, 0.1].map((x) => (
-        <Piece key={`leg${x}`} part={legsPart} colors={colors} position={[x, 0.5, 0]} scale={[legScale * m, 1, legScale * m]}>
-          <capsuleGeometry args={[0.075, 0.72, 6, 16]} />
-        </Piece>
-      ))}
-      {/* pantaloncini: solo la parte alta delle gambe */}
-      {pants === 'corti' &&
-        [-0.1, 0.1].map((x) => (
-          <Piece key={`short${x}`} part="pants" colors={colors} position={[x, 0.75, 0]}>
-            <capsuleGeometry args={[0.085, 0.22, 6, 16]} />
+    <>
+    <Props list={props} />
+    <group ref={root}>
+      {/* --- Gambe: anca → coscia → ginocchio → stinco → caviglia → piede --- */}
+      {[-0.1, 0.1].map((x, i) => (
+        <group key={`leg${x}`} ref={hips[i]} position={[x, 0.93, 0]}>
+          <Piece part={legsPart} colors={colors} position={[0, -0.215, 0]} scale={[legScale * m, 1, legScale * m]}>
+            <capsuleGeometry args={[0.075, 0.29, 6, 16]} />
           </Piece>
-        ))}
-      {/* tuta: due righe bianche sui lati */}
-      {pants === 'tuta' &&
-        [-1, 1].map((s) => (
-          <Detail key={`stripe${s}`} color="#f2f2f2" position={[s * 0.174, 0.5, 0]}>
-            <boxGeometry args={[0.008, 0.78, 0.03]} />
-          </Detail>
-        ))}
+          {/* pantaloncini: solo la parte alta delle gambe */}
+          {pants === 'corti' && (
+            <Piece part="pants" colors={colors} position={[0, -0.18, 0]}>
+              <capsuleGeometry args={[0.085, 0.22, 6, 16]} />
+            </Piece>
+          )}
+          {/* tuta: riga bianca sul lato esterno */}
+          {pants === 'tuta' && (
+            <Detail color="#f2f2f2" position={[Math.sign(x) * 0.074, -0.215, 0]}>
+              <boxGeometry args={[0.008, 0.4, 0.03]} />
+            </Detail>
+          )}
+          <group ref={knees[i]} position={[0, -THIGH, 0]}>
+            <Piece part={legsPart} colors={colors} position={[0, -0.2, 0]} scale={[legScale * m, 1, legScale * m]}>
+              <capsuleGeometry args={[0.07, 0.27, 6, 16]} />
+            </Piece>
+            {pants === 'tuta' && (
+              <Detail color="#f2f2f2" position={[Math.sign(x) * 0.07, -0.2, 0]}>
+                <boxGeometry args={[0.008, 0.38, 0.03]} />
+              </Detail>
+            )}
+            {/* caviglia: posizioni dei piedi misurate da qui (y = 0,07 m da terra) */}
+            <group ref={ankles[i]} position={[0, -0.43, 0]}>
+              <Piece part={footPart} colors={colors} position={[0, -0.02, 0.05]} rotation={[Math.PI / 2, 0, 0]}>
+                <capsuleGeometry args={[shoes === 'scalzo' ? 0.045 : 0.055, 0.14, 6, 12]} />
+              </Piece>
+              {shoes === 'stivali' && (
+                <Piece part="shoes" colors={colors} position={[0, 0.09, 0]}>
+                  <cylinderGeometry args={[0.085, 0.08, 0.24, 16]} />
+                </Piece>
+              )}
+              {shoes === 'lotta' && (
+                <Piece part="shoes" colors={colors} position={[0, 0.04, 0]}>
+                  <cylinderGeometry args={[0.08, 0.075, 0.12, 16]} />
+                </Piece>
+              )}
+              {shoes === 'infradito' && (
+                <Piece part="shoes" colors={colors} position={[0, -0.062, 0.05]}>
+                  <boxGeometry args={[0.1, 0.016, 0.26]} />
+                </Piece>
+              )}
+              {shoes === 'running' && (
+                <Detail color="#3dff7f" position={[0, -0.04, 0.05]}>
+                  <boxGeometry args={[0.115, 0.02, 0.2]} />
+                </Detail>
+              )}
+            </group>
+          </group>
+        </group>
+      ))}
       {/* bacino: per il costume è più piccolo */}
       <Piece
         part="pants"
@@ -94,35 +239,6 @@ export default function Mannequin({ colors, wardrobe = DEFAULT_WARDROBE, muscle 
       >
         <sphereGeometry args={[0.13, 24, 16]} />
       </Piece>
-
-      {/* --- Piedi e scarpe --- */}
-      {[-0.1, 0.1].map((x) => (
-        <group key={`foot${x}`}>
-          <Piece part={footPart} colors={colors} position={[x, 0.05, 0.05]} rotation={[Math.PI / 2, 0, 0]}>
-            <capsuleGeometry args={[shoes === 'scalzo' ? 0.045 : 0.055, 0.14, 6, 12]} />
-          </Piece>
-          {shoes === 'stivali' && (
-            <Piece part="shoes" colors={colors} position={[x, 0.16, 0]}>
-              <cylinderGeometry args={[0.085, 0.08, 0.24, 16]} />
-            </Piece>
-          )}
-          {shoes === 'lotta' && (
-            <Piece part="shoes" colors={colors} position={[x, 0.11, 0]}>
-              <cylinderGeometry args={[0.08, 0.075, 0.12, 16]} />
-            </Piece>
-          )}
-          {shoes === 'infradito' && (
-            <Piece part="shoes" colors={colors} position={[x, 0.008, 0.05]}>
-              <boxGeometry args={[0.1, 0.016, 0.26]} />
-            </Piece>
-          )}
-          {shoes === 'running' && (
-            <Detail color="#3dff7f" position={[x, 0.03, 0.05]}>
-              <boxGeometry args={[0.115, 0.02, 0.2]} />
-            </Detail>
-          )}
-        </group>
-      ))}
 
       {/* --- Busto, braccia, testa: si muovono insieme col "respiro" --- */}
       <group ref={body} position={[0, 0.98, 0]}>
@@ -173,8 +289,9 @@ export default function Mannequin({ colors, wardrobe = DEFAULT_WARDROBE, muscle 
         )}
 
         {/* Braccia: braccio, avambraccio, polsino, mano */}
-        {[-1, 1].map((side) => (
-          <group key={`arm${side}`} position={[side * 0.25 * (1 + muscle * 0.45), 0.43, 0]} rotation={[0, 0, side * (0.12 + Math.max(0, muscle) * 0.15)]}>
+        {[-1, 1].map((side, i) => (
+          // spalla: la rotazione la decide la posa (useFrame qui sopra)
+          <group key={`arm${side}`} ref={shoulders[i]} position={[side * 0.25 * (1 + muscle * 0.45), 0.43, 0]} rotation={[0, 0, side * (0.12 + armOpen)]}>
             <Piece part={upperArmPart} colors={colors} position={[0, -0.12, 0]} scale={[m * m, 1, m * m]}>
               <capsuleGeometry args={[0.058, 0.16, 6, 14]} />
             </Piece>
@@ -184,17 +301,25 @@ export default function Mannequin({ colors, wardrobe = DEFAULT_WARDROBE, muscle 
                 <cylinderGeometry args={[0.068, 0.072, 0.14, 16]} />
               </Piece>
             )}
-            <Piece part={forearmPart} colors={colors} position={[0, -0.38, 0]} scale={[m, 1, m]}>
-              <capsuleGeometry args={[0.048, 0.22, 6, 14]} />
-            </Piece>
-            {has('polsini') && (
-              <Piece part="wristbands" colors={colors} position={[0, -0.47, 0]}>
-                <cylinderGeometry args={[0.058, 0.058, 0.06, 16]} />
+            {/* gomito → avambraccio, polsino, mano */}
+            <group ref={elbows[i]} position={[0, -0.25, 0]}>
+              <Piece part={forearmPart} colors={colors} position={[0, -0.13, 0]} scale={[m, 1, m]}>
+                <capsuleGeometry args={[0.048, 0.22, 6, 14]} />
               </Piece>
-            )}
-            <Piece part={has('guanti') ? 'wristbands' : 'skin'} colors={colors} position={[0, -0.56, 0]}>
-              <sphereGeometry args={[0.055, 16, 12]} />
-            </Piece>
+              {has('polsini') && (
+                <Piece part="wristbands" colors={colors} position={[0, -0.22, 0]}>
+                  <cylinderGeometry args={[0.058, 0.058, 0.06, 16]} />
+                </Piece>
+              )}
+              <Piece part={has('guanti') ? 'wristbands' : 'skin'} colors={colors} position={[0, -0.31, 0]}>
+                <sphereGeometry args={[0.055, 16, 12]} />
+              </Piece>
+              {props.includes('dumbbells') && (
+                <group position={[0, -0.32, 0]}>
+                  <Dumbbell />
+                </group>
+              )}
+            </group>
           </group>
         ))}
 
@@ -331,5 +456,6 @@ export default function Mannequin({ colors, wardrobe = DEFAULT_WARDROBE, muscle 
         </group>
       )}
     </group>
+    </>
   )
 }

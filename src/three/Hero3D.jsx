@@ -10,7 +10,20 @@ import LoadingOverlay from '../screens/LoadingOverlay.jsx'
 import useModelExists from '../hooks/useModelExists.js'
 import { PARTS } from '../config/characterParts.js'
 
-export default function Hero3D({ colors, wardrobe, focus = "full", faceZoom = false, muscle = 0, legendary = false, className = "", children }) {
+// exercise / moving / tempo: movimento dell'esercizio da mostrare (vedi three/poses.js)
+export default function Hero3D({
+  colors,
+  wardrobe,
+  focus = 'full',
+  faceZoom = false,
+  muscle = 0,
+  legendary = false,
+  exercise = 'idle',
+  moving = false,
+  tempo = 3,
+  className = '',
+  children,
+}) {
   const modelStatus = useModelExists() // 'checking' | 'yes' | 'no'
   const [loadError, setLoadError] = useState(false)
   const [missingParts, setMissingParts] = useState([])
@@ -20,7 +33,17 @@ export default function Hero3D({ colors, wardrobe, focus = "full", faceZoom = fa
     setMissingParts(PARTS.filter((p) => p.editable && !found.includes(p.id)).map((p) => p.label))
   }, [])
 
-  const mannequin = <Mannequin colors={colors} wardrobe={wardrobe} muscle={muscle} legendary={legendary} />
+  const mannequin = (
+    <Mannequin
+      colors={colors}
+      wardrobe={wardrobe}
+      muscle={muscle}
+      legendary={legendary}
+      exercise={exercise}
+      moving={moving}
+      tempo={tempo}
+    />
+  )
 
   return (
     <section className={`stage ${className}`} aria-label="Personaggio 3D: trascina per ruotarlo">
