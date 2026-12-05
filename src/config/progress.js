@@ -26,3 +26,30 @@ export function levelInfo(done) {
     progress: (done % EXERCISES_PER_LEVEL) / EXERCISES_PER_LEVEL, // 0..1
   }
 }
+
+// ⭐ Streak, pause e cambio di forma
+export const STREAK_BONUS_MAX = 4 // XP extra a fine allenamento: +1 dal 2° giorno di fila, fino a +4
+export const REST_DAYS_ALLOWED = 2 // giorni senza allenamento "gratis": dopo, ogni giorno fermo = -1 livello
+export const FORM_DELAY_HOURS = 12 // dopo aver raggiunto una forma nuova, l'eroe cambia aspetto dopo 12 ore
+
+// Numero del giorno (secondo l'ora del telefono): due orari dello stesso giorno danno lo stesso numero
+export function dayNumber(ts) {
+  const d = new Date(ts)
+  return Math.round(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) / 86400000)
+}
+
+// Giorni di fila con almeno un allenamento (conta se l'ultimo è di oggi o di ieri)
+export function streakOf(history, now) {
+  const days = new Set(history.map((h) => dayNumber(h.at)))
+  let day = dayNumber(now)
+  if (!days.has(day)) day -= 1
+  let n = 0
+  while (days.has(day)) {
+    n += 1
+    day -= 1
+  }
+  return n
+}
+
+// XP extra per la streak (streak = giorni di fila contando anche oggi)
+export const streakBonus = (streak) => Math.min(STREAK_BONUS_MAX, Math.max(0, streak - 1))

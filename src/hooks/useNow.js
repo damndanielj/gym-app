@@ -19,3 +19,6 @@ export function formatTime(totalSeconds) {
   const s = Math.max(0, Math.round(totalSeconds))
   return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`
 }
+
+// 754 secondi → "13 min" (0 → "–")
+export const minutesLabel = (sec) => (sec ? `${Math.max(1, Math.round(sec / 60))} min` : '–')

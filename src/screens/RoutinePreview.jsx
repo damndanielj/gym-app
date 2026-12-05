@@ -1,13 +1,14 @@
-// RESOCONTO prima di iniziare: elenco breve dei 5 esercizi con serie, ripetizioni e recupero,
+// RESOCONTO prima di iniziare: elenco breve dei 5 esercizi della routine di oggi con serie, ripetizioni e recupero,
 // durata totale stimata e pulsante "Inizia" fisso in basso (e uno anche in cima, sempre visibile).
 // Toccando un esercizio l'allenamento parte da quello.
 import { IconBack } from './Icons.jsx'
-import { EXERCISES, ROUTINE, routineMinutes } from '../config/exercises.js'
+import { formatKg, getExercise, planFor, routineMinutes } from '../config/exercises.js'
 
-export default function RoutinePreview({ plans, onBack, onStart }) {
-  const items = ROUTINE.map((id) => {
-    const ex = EXERCISES.find((e) => e.id === id)
-    return { ex, plan: plans[id] || ex.recommended }
+// list = id degli esercizi; number = numero della routine (cambia ogni volta che ne finisci una)
+export default function RoutinePreview({ list, number, plans, onBack, onStart }) {
+  const items = list.map((id) => {
+    const ex = getExercise(id)
+    return { ex, plan: planFor(ex, plans) }
   })
   const totalSets = items.reduce((sum, { plan }) => sum + plan.sets, 0)
 
@@ -17,7 +18,7 @@ export default function RoutinePreview({ plans, onBack, onStart }) {
         <button className="icon-btn" onClick={onBack} aria-label="Torna alla home">
           <IconBack />
         </button>
-        <h1>La tua routine</h1>
+        <h1>Routine n° {number}</h1>
         <span style={{ width: 44 }} aria-hidden="true" />
       </header>
 
@@ -29,7 +30,7 @@ export default function RoutinePreview({ plans, onBack, onStart }) {
             <small>esercizi</small>
           </div>
           <div>
-            <strong>~{routineMinutes(plans)}</strong>
+            <strong>~{routineMinutes(list, plans)}</strong>
             <small>minuti</small>
           </div>
           <div>
@@ -52,8 +53,8 @@ export default function RoutinePreview({ plans, onBack, onStart }) {
                   <small>{ex.muscles}</small>
                 </div>
                 <span>
-                  {plan.sets} × {plan.reps}
-                  <small>rec. {plan.rest} s</small>
+                  {plan.sets} × {ex.timed ? `${plan.reps}s` : plan.reps}
+                  <small>{ex.weighted && plan.kg > 0 ? `${formatKg(plan.kg)} kg` : `rec. ${plan.rest} s`}</small>
                 </span>
                 <i className="go" aria-hidden="true">▶</i>
               </button>
@@ -62,7 +63,7 @@ export default function RoutinePreview({ plans, onBack, onStart }) {
         </ol>
 
         <p className="small-note">
-          I recuperi sono già inclusi nel tempo. Tocca un esercizio per iniziare da lì; serie e ripetizioni si
+          Ogni volta che finisci una routine, la prossima cambia esercizi. I recuperi sono già inclusi nel tempo. Tocca un esercizio per iniziare da lì; serie, ripetizioni e peso si
           cambiano dentro ogni esercizio.
         </p>
       </div>

@@ -1,45 +1,45 @@
 // HOME: il personaggio a tutto schermo, con l'interfaccia che "galleggia" sopra.
+// Ai lati dell'eroe 4 riquadri: streak, forza, tempo medio e allenamenti (dettagli nel Profilo).
 import { useState } from 'react'
 import Hero3D from '../three/Hero3D.jsx'
 import ThoughtBubble from './ThoughtBubble.jsx'
 import Evolution from './Evolution.jsx'
-import { IconDumbbell, IconMoon, IconPalette, IconRotate, IconSun, IconUser } from './Icons.jsx'
-import { EXERCISES, ROUTINE, routineMinutes } from '../config/exercises.js'
+import Tabbar from './Tabbar.jsx'
+import { IconMoon, IconPalette, IconRotate, IconSun, IconWarning } from './Icons.jsx'
+import { getExercise, routineMinutes, formatKg } from '../config/exercises.js'
+import { REST_DAYS_ALLOWED } from '../config/progress.js'
 import useModelExists from '../hooks/useModelExists.js'
+import { minutesLabel } from '../hooks/useNow.js'
 
-export default function Home({ colors, wardrobe, info, plans, theme, onToggleTheme, onCustomize, onStartRoutine }) {
+export default function Home({ colors, wardrobe, progress, body, routine, plans, theme, onToggleTheme, onCustomize, onStartRoutine, onTab }) {
   const [showEvolution, setShowEvolution] = useState(false)
-  const names = ROUTINE.map((id) => EXERCISES.find((e) => e.id === id).name)
+  const { info, stats, streak, idleDays, lostDays, pendingStage, pendingHours } = progress
+  const names = routine.map((id) => getExercise(id).name)
   // con il modello 3D vero (colori fissi) la personalizzazione non serve: niente pulsante
   const customizable = useModelExists() === 'no'
 
+  // avviso pausa: il giorno prima del calo, e dopo (livelli persi)
+  let alert = null
+  if (lostDays > 0)
+    alert = `Sei fermo da ${idleDays} giorni: il tuo eroe ha perso ${lostDays} ${lostDays === 1 ? 'livello' : 'livelli'}. Allenati per riprenderti!`
+  else if (idleDays === REST_DAYS_ALLOWED) alert = 'Allenati oggi: da domani il tuo eroe inizia a perdere livelli.'
+
   return (
     <main className="home">
-      <Hero3D
-        colors={colors}
-        wardrobe={wardrobe}
-        focus="home"
-        faceZoom
-        muscle={info.stage.muscle}
-        legendary={!!info.stage.legendary}
-      />
+      <Hero3D colors={colors} wardrobe={wardrobe} focus="home" faceZoom muscle={body.muscle} legendary={body.legendary} />
 
       {/* In alto: livello (apre l'evoluzione) e cambio tema */}
       <div className="home-top">
-        <button className="level" onClick={() => setShowEvolution(true)} aria-label={`Livello ${info.level}, forma ${info.stage.name}: vedi la tua evoluzione`}>
+        <button className="level" onClick={() => setShowEvolution(true)} aria-label={`Livello ${info.level}, forma ${progress.stage.name}: vedi la tua evoluzione`}>
           <span className="level-ring" aria-hidden="true" style={{ '--p': `${info.progress * 360}deg` }}>
             <b>{info.level}</b>
           </span>
           <span>
             <small>LIVELLO {info.level}</small>
-            <strong>{info.stage.name}</strong>
+            <strong>{progress.stage.name}</strong>
           </span>
         </button>
-        <button
-          className="icon-btn"
-          onClick={onToggleTheme}
-          aria-label={theme === 'light' ? 'Passa al tema scuro' : 'Passa al tema chiaro'}
-        >
+        <button className="icon-btn" onClick={onToggleTheme} aria-label={theme === 'light' ? 'Passa al tema scuro' : 'Passa al tema chiaro'}>
           {theme === 'light' ? <IconMoon /> : <IconSun />}
         </button>
       </div>
@@ -51,7 +51,33 @@ export default function Home({ colors, wardrobe, info, plans, theme, onToggleThe
 
       <ThoughtBubble />
 
-      {/* A destra: azioni rapide (personalizza solo con il manichino) */}
+      {/* Riquadri ai bordi dello schermo, attorno all'eroe (toccandoli si apre il profilo) */}
+      <button className="home-stats left" onClick={() => onTab('profile')} aria-label="Vedi il tuo andamento nel profilo">
+        <span className="stat-tile">
+          <small>Streak</small>
+          <strong>{streak}</strong>
+          <em>{streak === 1 ? 'giorno' : 'giorni'}</em>
+        </span>
+        <span className="stat-tile">
+          <small>Forza</small>
+          <strong>{stats.avgKg ? formatKg(Math.round(stats.avgKg)) : '–'}</strong>
+          <em>kg/allen.</em>
+        </span>
+      </button>
+      <button className="home-stats right" onClick={() => onTab('profile')} aria-label="Vedi il tuo andamento nel profilo">
+        <span className="stat-tile">
+          <small>Tempo</small>
+          <strong>{minutesLabel(stats.avgSeconds)}</strong>
+          <em>medio</em>
+        </span>
+        <span className="stat-tile">
+          <small>Allenam.</small>
+          <strong>{stats.workouts}</strong>
+          <em>totali</em>
+        </span>
+      </button>
+
+      {/* Personalizza: solo con il manichino */}
       {customizable && (
         <div className="home-side">
           <button className="side-btn primary" onClick={onCustomize} aria-label="Personalizza il personaggio">
@@ -60,34 +86,35 @@ export default function Home({ colors, wardrobe, info, plans, theme, onToggleThe
         </div>
       )}
 
-      {/* In basso: routine di oggi e navigazione */}
+      {/* In basso: avvisi, routine di oggi e navigazione */}
       <div className="home-bottom">
-        <p className="hint">
-          <IconRotate /> Trascina per ruotare · pizzica per avvicinarti
-        </p>
+        {alert ? (
+          <p className="home-alert" role="status">
+            <IconWarning /> {alert}
+          </p>
+        ) : pendingStage ? (
+          <p className="home-alert good" role="status">
+            Nuova forma “{pendingStage.name}” tra {pendingHours} h
+          </p>
+        ) : (
+          <p className="hint">
+            <IconRotate /> Trascina per ruotare · pizzica per avvicinarti
+          </p>
+        )}
         <div className="today">
           <div>
-            <small>Inizia la tua routine</small>
+            <small>Routine n° {progress.routineIndex + 1}</small>
             <strong>
-              {ROUTINE.length} esercizi · circa {routineMinutes(plans)} min
+              {routine.length} esercizi · circa {routineMinutes(routine, plans)} min
             </strong>
             <small className="today-list">{names.join(' · ')}</small>
           </div>
           <button onClick={onStartRoutine}>Inizia</button>
         </div>
-        <nav className="tabbar" aria-label="Navigazione principale">
-          <button aria-current="page">
-            <IconUser />
-            Eroe
-          </button>
-          <button onClick={onStartRoutine}>
-            <IconDumbbell />
-            Esercizi
-          </button>
-        </nav>
+        <Tabbar current="home" onTab={onTab} />
       </div>
 
-      {showEvolution && <Evolution info={info} onClose={() => setShowEvolution(false)} />}
+      {showEvolution && <Evolution progress={progress} onClose={() => setShowEvolution(false)} />}
     </main>
   )
 }

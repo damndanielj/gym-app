@@ -1,7 +1,10 @@
 // COMPLIMENTI: alla fine della routine. L'eroe festeggia, sotto il riepilogo
-// (tempo, esercizi, serie) e i progressi di livello; se è cambiata forma lo diciamo.
+// (tempo, kg sollevati, esercizi, serie), bonus streak e progressi di livello.
+// Una forma nuova raggiunta arriva dopo 12 ore: lo diciamo con il conto alla rovescia.
 import Hero3D from '../three/Hero3D.jsx'
 import { formatTime } from '../hooks/useNow.js'
+import { formatKg } from '../config/exercises.js'
+import { IconFlame } from './Icons.jsx'
 
 // coriandoli: posizioni e ritardi fissi, l'animazione è tutta in CSS
 const CONFETTI = Array.from({ length: 22 }, (_, i) => ({
@@ -10,10 +13,10 @@ const CONFETTI = Array.from({ length: 22 }, (_, i) => ({
   hue: i % 3,
 }))
 
-export default function Congrats({ colors, wardrobe, body, summary, info, onHome }) {
-  const { seconds, exercises, sets, levelBefore, stageBefore } = summary
+export default function Congrats({ colors, wardrobe, body, summary, progress, onHome }) {
+  const { seconds, exercises, sets, kg, bonus, streak, levelBefore } = summary
+  const { info, pendingStage, pendingHours } = progress
   const levelsUp = info.level - levelBefore
-  const newStage = info.stageIndex > stageBefore
   const base = import.meta.env.BASE_URL
 
   return (
@@ -29,23 +32,37 @@ export default function Congrats({ colors, wardrobe, body, summary, info, onHome
       <section className="sheet">
         <div className="sheet-scroll">
           <div className="congrats-title">
-            <div className="label">Routine completata</div>
+            <div className="label">{summary.isRoutine ? 'Routine completata' : 'Allenamento completato'}</div>
             <h1>Complimenti!</h1>
             <p>Il tuo eroe è più forte di ieri.</p>
           </div>
 
-          <div className="stats">
+          <div className="stats four">
             <div>
               <strong>{formatTime(seconds)}</strong>
               <small>tempo totale</small>
             </div>
             <div>
+              <strong>{kg > 0 ? formatKg(Math.round(kg)) : '–'}</strong>
+              <small>kg sollevati</small>
+            </div>
+            <div>
               <strong>{exercises}</strong>
-              <small>esercizi</small>
+              <small>{exercises === 1 ? 'esercizio' : 'esercizi'}</small>
             </div>
             <div>
               <strong>{sets}</strong>
               <small>serie</small>
+            </div>
+          </div>
+
+          <div className="streak-card">
+            <IconFlame />
+            <div>
+              <strong>
+                {streak} {streak === 1 ? 'giorno' : 'giorni'} di fila
+              </strong>
+              <small>{bonus > 0 ? `Bonus streak: +${bonus} XP` : 'Torna domani per il bonus streak!'}</small>
             </div>
           </div>
 
@@ -64,12 +81,13 @@ export default function Congrats({ colors, wardrobe, body, summary, info, onHome
             </div>
           </div>
 
-          {newStage && (
+          {pendingStage && (
             <div className="new-stage">
-              <img src={`${base}${info.stage.image}`} alt="" />
+              <img src={`${base}${pendingStage.image}`} alt="" />
               <div>
                 <small>Nuova forma sbloccata</small>
-                <strong>{info.stage.name}</strong>
+                <strong>{pendingStage.name}</strong>
+                <span>Il tuo eroe si trasforma tra {pendingHours} h</span>
               </div>
             </div>
           )}

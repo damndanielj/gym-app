@@ -1,7 +1,9 @@
 # Gym App — istruzioni del progetto
 
 App web per la palestra, pensata prima di tutto per il telefono e installabile come PWA.
-Schermate: **Home** (personaggio 3D a tutto schermo con nuvoletta di frasi e routine di 5 esercizi),
+Schermate: **Home** (personaggio 3D a tutto schermo con nuvoletta di frasi, 4 riquadri ai bordi con
+streak/forza/tempo medio/allenamenti e routine di 5 esercizi che cambia ogni volta), **Esercizi** (libreria
+di 39 esercizi per gruppo muscolare, ognuno si può fare da solo), **Profilo** (andamento con grafici),
 **Personalizza** (stili e colori, la telecamera inquadra la parte modificata), **Resoconto** della routine,
 **Esercizio** (l'eroe mostra il movimento in 3D; cronometro della serie e recupero a conto alla rovescia),
 **Complimenti** a fine routine ed **Evoluzione** (le 5 forme del corpo per livello). All'apertura c'è
@@ -53,14 +55,15 @@ src/
     characterParts.js       ⭐ parti, nomi da cercare nel GLB, palette, colori di default, modello, idle
     wardrobe.js             ⭐ guardaroba: stili di capelli, maglie, pantaloni, scarpe, accessori
     phrases.js              ⭐ le frasi della nuvoletta (+ ogni quanto cambiano)
-    exercises.js            ⭐ esercizi, ROUTINE (5 esercizi), limiti − / +, stima dei minuti
-    progress.js             ⭐ livelli: esercizi per livello, forme del corpo (STAGES), levelInfo()
+    exercises.js            ⭐ 39 esercizi (categoria, pesi, a tempo), routineFor(n), limiti − / +, kg
+    progress.js             ⭐ livelli, forme del corpo (STAGES), streak, giorni di pausa, attesa 12 ore
   hooks/
     useLocalState.js        come useState ma salvato in localStorage
     useSavedColors.js       colori in localStorage (chiave gymapp.characterColors) + reset
     useTheme.js             tema chiaro/scuro (data-theme su <html>, chiave gymapp.theme)
     useModelExists.js       controlla se il GLB esiste (richiesta HEAD)
     useNow.js               ora attuale ogni 250 ms per i timer + formatTime (75 → "1:15")
+    useProgress.js          ⭐ XP, storico allenamenti, streak, calo dopo la pausa, forma mostrata
   three/
     Hero3D.jsx              personaggio pronto all'uso: GLB o manichino, attesa, errori
     CharacterViewer.jsx     Canvas, luci, rotazione/zoom; inquadrature FOCUS (home, full, hair, top…)
@@ -76,8 +79,13 @@ src/
     ThoughtBubble.jsx       nuvoletta: frasi mescolate, nessuna ripetizione finché non escono tutte
     Customize.jsx           sezione → stile → colore; pannello che scorre, "Salva" fisso
     RoutinePreview.jsx      resoconto prima di iniziare: elenco esercizi, minuti, serie, "Inizia"
-    Exercise.jsx            fasi: caricamento → pronto (valori modificabili) → serie (cronometro) → recupero
-    Congrats.jsx            fine routine: tempo totale, esercizi, serie, livelli guadagnati, nuova forma
+    Exercise.jsx            fasi: caricamento → pronto (valori e peso modificabili) → serie → recupero
+    Congrats.jsx            fine allenamento: tempo, kg sollevati, esercizi, serie, streak, livelli, forma
+    Library.jsx             tab Esercizi: tutti gli esercizi per categoria (toccandone uno si fa da solo)
+    Profile.jsx             tab Profilo: numeri, grafici a barre (kg e tempo), calendario 4 settimane
+    Tabbar.jsx              barra in basso: Eroe · Esercizi · Profilo
+  dev/
+    PoseLab.jsx             solo in sviluppo: ?posa=squat&p=1&cam=side mostra una posa ferma
     Splash.jsx              schermata di caricamento all'apertura
     Icons.jsx               icone SVG
     LoadingOverlay.jsx      schermata di attesa con percentuale
@@ -99,12 +107,22 @@ vite.config.js              React + PWA; base './' per funzionare anche in sotto
 | `gymapp.characterColors` | colori delle parti |
 | `gymapp.wardrobe` | stili scelti (capelli, maglia, pantaloni, scarpe, accessori) |
 | `gymapp.theme` | `dark` o `light` |
-| `gymapp.done` | numero di esercizi completati in totale (da qui livello e forma) |
-| `gymapp.plans` | serie, ripetizioni e recupero scelti dall'utente, per esercizio |
+| `gymapp.done` | XP: +1 per esercizio, + bonus streak, − i livelli persi in pausa (da qui il livello) |
+| `gymapp.plans` | serie, ripetizioni (o secondi), recupero e peso in kg scelti, per esercizio |
+| `gymapp.history` | allenamenti fatti: data, secondi, kg sollevati, esercizi, serie (ultimi 300) |
+| `gymapp.routineIndex` | numero della prossima routine (+1 a ogni routine finita) |
+| `gymapp.form` | forma mostrata e da quando ne è stata raggiunta una nuova (attesa di 12 ore) |
+| `gymapp.decay` | livelli già tolti per l'ultima pausa (così non si tolgono due volte) |
 
 ## Livelli ed evoluzione
 
-- Ogni `EXERCISES_PER_LEVEL` (2) esercizi completati → +1 livello.
+- Ogni `EXERCISES_PER_LEVEL` (2) XP → +1 livello. Ogni esercizio finito vale 1 XP.
+- **Streak**: giorni di fila con almeno un allenamento. A fine allenamento bonus di +1 XP dal 2° giorno
+  di fila, fino a +4 (`STREAK_BONUS_MAX`).
+- **Pausa**: 2 giorni senza allenarsi sono concessi (`REST_DAYS_ALLOWED`); da lì ogni giorno fermo
+  toglie un livello (anche la forma può scendere, subito). In Home compare un avviso giallo.
+- **Forma nuova**: quando il livello raggiunge una forma nuova, l'eroe cambia aspetto solo dopo
+  12 ore (`FORM_DELAY_HOURS`); intanto Home, Evoluzione e Complimenti mostrano "tra X h".
 - Ogni 5 livelli il corpo cambia forma: Magro (1–5), Snello (6–10), Allenato (11–15),
   Super allenato (16–20), Leggendario (21+, con aura verde).
 - Tutto si regola in `src/config/progress.js`; `muscle` ingrandisce busto, braccia e gambe del manichino.
@@ -115,15 +133,29 @@ In `CharacterViewer.jsx`, `FOCUS` dice per ogni sezione dove guardare (`target`)
 In Personalizza la sezione aperta (capelli, maglia, …) sceglie l'inquadratura; se l'utente tocca
 il personaggio l'animazione si ferma. In Home, avvicinandosi con lo zoom il punto guardato sale verso il viso.
 
+## Esercizi, routine e peso
+
+- `config/exercises.js`: 39 esercizi in 6 categorie (petto, gambe, schiena, spalle, braccia,
+  addome e cardio). `weighted` = con i manubri (compare "Peso": parte da 0 kg, passi di 2,5),
+  `timed` = a tempo (plank, sedia al muro: le ripetizioni sono secondi, conto alla rovescia).
+- `routineFor(n)`: la routine n° n prende un esercizio per categoria (spalle e braccia a turno),
+  scorrendo la lista: finita una routine, la prossima cambia.
+- Kg sollevati = serie × ripetizioni × peso. Finiscono nei Complimenti, nello storico, nel Profilo
+  e nel riquadro "Forza" della Home (media degli ultimi 10 allenamenti).
+
 ## Movimenti 3D e timer
 
 - `three/poses.js`: ogni esercizio è una funzione `p → angoli` (p = 0 partenza, 1 massima contrazione).
   Il manichino ripete il movimento con il ritmo di `secondsPerRep`; nelle pose in piedi i piedi
-  restano a terra da soli (`plantFeet`). Attrezzi: manubri, panca, panca con schienale, tappetino.
+  restano a terra da soli (`plantFeet`). Attrezzi: manubri, panca, panca con schienale, panca
+  inclinata, tappetino, muro. `left`/`right` danno valori diversi ai due lati (affondi, skip…),
+  `twist` ruota il busto, `hipZ` apre le gambe, `ankle` porta sulle punte, `hold` = posa ferma.
+- I manubri stanno nel palmo: nell'eroe 3D sono spostati di `GRIP` (8,5 cm) oltre l'osso della mano.
+- Per controllare una posa: `npm run dev` e apri `/?posa=<id>&p=0` (partenza) o `&p=1` (massimo),
+  con `&cam=side|front|back` per il punto di vista. Solo in sviluppo, non va nell'app pubblicata.
 - In "pronto" e durante la serie l'eroe si muove; durante il recupero sta fermo.
 - I timer usano `Date.now()` (non un contatore): restano giusti anche se il telefono va in pausa.
   A fine recupero parte da sola la serie dopo, con una vibrazione dove supportata (Android).
-- Con un modello GLB vero i movimenti arriveranno dalle sue animazioni (clip con il nome dell'esercizio).
 
 ## L'eroe 3D (public/models/character.glb)
 

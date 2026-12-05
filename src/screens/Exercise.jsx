@@ -1,4 +1,4 @@
-// ESERCIZIO (dentro la routine). Fasi:
+// ESERCIZIO (dentro la routine, o da solo dalla libreria). Fasi:
 //   'loading' → breve schermata di caricamento con il nome dell'esercizio
 //   'ready'   → l'eroe mostra il movimento; si possono cambiare serie/ripetizioni/recupero
 //   'set'     → serie in corso: cronometro che conta in su, l'eroe esegue l'esercizio
@@ -8,30 +8,42 @@
 import { useEffect, useState } from 'react'
 import Hero3D from '../three/Hero3D.jsx'
 import { IconBack, IconTimer, IconWarning } from './Icons.jsx'
-import { EXERCISES, LIMITS, ROUTINE, exerciseSeconds } from '../config/exercises.js'
+import { LIMITS, exerciseSeconds, formatKg, getExercise, liftedKg, planFor } from '../config/exercises.js'
 import useNow, { formatTime } from '../hooks/useNow.js'
 
-const FIELDS = [
-  { key: 'sets', label: 'Serie', format: (v) => `${v}` },
-  { key: 'reps', label: 'Ripetizioni', format: (v) => `${v}` },
-  { key: 'rest', label: 'Recupero', format: (v) => `${v} s` },
-]
+// Valori modificabili con − e +. Negli esercizi a tempo le "ripetizioni" sono secondi;
+// il peso compare solo negli esercizi con i manubri (si parte da 0, passi di 2,5 kg).
+function fieldsFor(ex) {
+  return [
+    { key: 'sets', label: 'Serie', limit: 'sets', format: (v) => `${v}` },
+    ex.timed
+      ? { key: 'reps', label: 'Secondi', limit: 'secs', format: (v) => `${v} s` }
+      : { key: 'reps', label: 'Ripetizioni', limit: 'reps', format: (v) => `${v}` },
+    { key: 'rest', label: 'Recupero', limit: 'rest', format: (v) => `${v} s` },
+    ...(ex.weighted ? [{ key: 'kg', label: 'Peso', limit: 'kg', format: (v) => `${formatKg(v)} kg` }] : []),
+  ]
+}
 
 // Durata della schermata di caricamento (ms)
 const LOADING_MS = 1100
 
-// Controlla che i valori salvati siano numeri dentro i limiti
-const isValidPlan = (p) =>
-  p && FIELDS.every(({ key }) => Number.isInteger(p[key]) && p[key] >= LIMITS[key].min && p[key] <= LIMITS[key].max)
+// Controlla che i valori salvati siano numeri dentro i limiti (se no usa quelli consigliati)
+const isValidPlan = (p, fields) =>
+  fields.every(({ key, limit }) => Number.isFinite(p[key]) && p[key] >= LIMITS[limit].min && p[key] <= LIMITS[limit].max)
 
 // Breve vibrazione (solo sui telefoni che la supportano, es. Android)
 const buzz = (pattern) => navigator.vibrate?.(pattern)
 
-export default function Exercise({ step, colors, wardrobe, body, plans, startedAt, onPlan, onBack, onComplete }) {
-  const ex = EXERCISES.find((e) => e.id === ROUTINE[step]) || EXERCISES[0]
-  const rec = ex.recommended
-  const plan = isValidPlan(plans[ex.id]) ? plans[ex.id] : rec
-  const isLast = step === ROUTINE.length - 1
+export default function Exercise({ list, step, colors, wardrobe, body, plans, startedAt, onPlan, onBack, onComplete }) {
+  const ex = getExercise(list[step]) || getExercise('squat')
+  const FIELDS = fieldsFor(ex)
+  const rec = { ...ex.recommended, kg: 0 }
+  const saved = planFor(ex, plans)
+  const plan = isValidPlan(saved, FIELDS) ? saved : rec
+  const isLast = step === list.length - 1
+  const single = list.length === 1
+  const what = ex.timed ? `${plan.reps} secondi` : `${plan.reps} ripetizioni`
+  const weight = ex.weighted && plan.kg > 0 ? ` · ${formatKg(plan.kg)} kg` : ''
 
   // fase attuale; "since" = quando è iniziata, "until" = fine del recupero
   const [phase, setPhase] = useState({ name: 'loading', set: 1, since: Date.now(), until: 0 })
@@ -51,13 +63,22 @@ export default function Exercise({ step, colors, wardrobe, body, plans, startedA
     }
   }, [now, phase])
 
+  // esercizio a tempo (plank…): vibrazione quando si raggiungono i secondi della serie
+  const [buzzedSet, setBuzzedSet] = useState(0)
+  useEffect(() => {
+    if (ex.timed && phase.name === 'set' && buzzedSet !== phase.set && now - phase.since >= plan.reps * 1000) {
+      buzz([150, 80, 150])
+      setBuzzedSet(phase.set)
+    }
+  }, [ex.timed, phase, now, plan.reps, buzzedSet])
+
   const startSet = () => setPhase({ name: 'set', set: phase.set, since: Date.now(), until: 0 })
 
   // serie fatta: recupero, oppure esercizio finito
   const finishSet = () => {
     if (phase.set >= plan.sets) {
       buzz(120)
-      onComplete(plan.sets)
+      onComplete(plan.sets, liftedKg(ex, plan, plan.sets))
       return
     }
     buzz(80)
@@ -66,10 +87,10 @@ export default function Exercise({ step, colors, wardrobe, body, plans, startedA
   const addRest = (sec) => setPhase((p) => ({ ...p, until: p.until + sec * 1000 }))
 
   const change = (key, dir) => {
-    const { min, max, step: inc } = LIMITS[key]
+    const { min, max, step: inc } = LIMITS[FIELDS.find((f) => f.key === key).limit]
     onPlan(ex.id, { ...plan, [key]: Math.min(max, Math.max(min, plan[key] + dir * inc)) })
   }
-  const changed = FIELDS.some(({ key }) => plan[key] !== rec[key])
+  const changed = FIELDS.some(({ key }) => key !== 'kg' && plan[key] !== rec[key])
   const minutes = Math.max(1, Math.round(exerciseSeconds(ex, plan) / 60))
 
   const elapsedRoutine = (now - startedAt) / 1000
@@ -96,7 +117,7 @@ export default function Exercise({ step, colors, wardrobe, body, plans, startedA
           <IconBack />
         </button>
         <h1>
-          Esercizio {step + 1} di {ROUTINE.length}
+          {single ? 'Esercizio singolo' : `Esercizio ${step + 1} di ${list.length}`}
         </h1>
         {/* tempo totale dall'inizio della routine */}
         <span className="time-chip" aria-label={`Tempo di allenamento ${formatTime(elapsedRoutine)}`}>
@@ -106,7 +127,7 @@ export default function Exercise({ step, colors, wardrobe, body, plans, startedA
       </header>
       {/* barra di avanzamento della routine */}
       <div className="routine-bar" aria-hidden="true">
-        {ROUTINE.map((id, i) => (
+        {list.map((id, i) => (
           <span key={id} className={i < step ? 'done' : i === step ? 'current' : ''} />
         ))}
       </div>
@@ -139,10 +160,16 @@ export default function Exercise({ step, colors, wardrobe, body, plans, startedA
                 <small>
                   Serie {phase.set} di {plan.sets}
                 </small>
-                <strong>{plan.reps} ripetizioni</strong>
+                <strong>
+                  {what}
+                  {weight}
+                </strong>
                 <SetDots total={plan.sets} done={phase.set - 1} current={phase.set} />
               </div>
-              <div className="timer-big">{formatTime(setSeconds)}</div>
+              {/* a tempo: conto alla rovescia fino a 0, poi "fatto!"; altrimenti cronometro */}
+              <div className="timer-big">
+                {ex.timed ? (setSeconds >= plan.reps ? 'Fatto!' : formatTime(plan.reps - setSeconds)) : formatTime(setSeconds)}
+              </div>
             </div>
           )}
           {phase.name === 'rest' && (
@@ -174,7 +201,7 @@ export default function Exercise({ step, colors, wardrobe, body, plans, startedA
                       <button onClick={() => change(key, -1)} aria-label={`Diminuisci ${label.toLowerCase()}`}>
                         −
                       </button>
-                      <output className={plan[key] !== rec[key] ? 'changed' : ''} aria-live="polite">
+                      <output className={key !== 'kg' && plan[key] !== rec[key] ? 'changed' : ''} aria-live="polite">
                         {format(plan[key])}
                       </output>
                       <button className="plus" onClick={() => change(key, 1)} aria-label={`Aumenta ${label.toLowerCase()}`}>
@@ -190,16 +217,17 @@ export default function Exercise({ step, colors, wardrobe, body, plans, startedA
                 <div>
                   <span>Esecuzione consigliata:</span>{' '}
                   <strong>
-                    {rec.sets} serie · {rec.reps} ripetizioni · recupero {rec.rest} s
+                    {rec.sets} serie · {ex.timed ? `${rec.reps} secondi` : `${rec.reps} ripetizioni`} · recupero {rec.rest} s
                   </strong>
                 </div>
-                {changed && <button onClick={() => onPlan(ex.id, rec)}>Usa questa</button>}
+                {changed && <button onClick={() => onPlan(ex.id, { ...rec, kg: plan.kg || 0 })}>Usa questa</button>}
               </div>
             </>
           )}
           {started && (
             <p className="small-note">
-              Il tuo piano: {plan.sets} serie · {plan.reps} ripetizioni · recupero {plan.rest} s
+              Il tuo piano: {plan.sets} serie · {what}
+              {weight} · recupero {plan.rest} s
             </p>
           )}
 
@@ -237,7 +265,7 @@ export default function Exercise({ step, colors, wardrobe, body, plans, startedA
       {phase.name === 'loading' && (
         <div className="ex-loading" role="status">
           <small className="label">
-            Esercizio {step + 1} di {ROUTINE.length}
+            {single ? 'Esercizio singolo' : `Esercizio ${step + 1} di ${list.length}`}
           </small>
           <h2>{ex.name}</h2>
           <p>{ex.muscles}</p>

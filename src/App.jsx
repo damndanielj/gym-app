@@ -8,29 +8,33 @@ import Exercise from './screens/Exercise.jsx'
 import RoutinePreview from './screens/RoutinePreview.jsx'
 import Congrats from './screens/Congrats.jsx'
 import Splash from './screens/Splash.jsx'
+import Library from './screens/Library.jsx'
+import Profile from './screens/Profile.jsx'
 import useSavedColors from './hooks/useSavedColors.js'
 import useLocalState from './hooks/useLocalState.js'
 import useTheme from './hooks/useTheme.js'
+import useProgress from './hooks/useProgress.js'
 import { DEFAULT_WARDROBE, isValidWardrobe } from './config/wardrobe.js'
-import { ROUTINE } from './config/exercises.js'
-import { levelInfo } from './config/progress.js'
+import { routineFor } from './config/exercises.js'
 
-const isCount = (v) => Number.isInteger(v) && v >= 0
 const isObject = (v) => v && typeof v === 'object' && !Array.isArray(v)
 
 export default function App() {
   const { theme, toggleTheme } = useTheme()
   const { colors, setColor, reset: resetColors } = useSavedColors()
   const [wardrobe, setWardrobe] = useLocalState('gymapp.wardrobe', DEFAULT_WARDROBE, isValidWardrobe)
-  // esercizi completati in totale: da qui si calcolano livello e forma del corpo
-  const [done, setDone] = useLocalState('gymapp.done', 0, isCount)
-  // serie/ripetizioni/recupero scelti dall'utente, per esercizio
+  // serie/ripetizioni/recupero/kg scelti dall'utente, per esercizio
   const [plans, setPlans] = useLocalState('gymapp.plans', {}, isObject)
-  const info = levelInfo(done)
+  // livello, storico, streak, forma dell'eroe (vedi hooks/useProgress.js)
+  const progress = useProgress()
+  const { info } = progress
+  // la routine di oggi: cambia ogni volta che se ne finisce una
+  const routine = routineFor(progress.routineIndex)
 
-  // schermata attuale: home | customize | preview (resoconto) | exercise (step) | congrats
+  // schermata attuale: home | customize | preview | exercise (step) | congrats | library | profile
   const [screen, setScreen] = useState({ name: 'home' })
   const goHome = () => setScreen({ name: 'home' })
+  const go = (name) => setScreen({ name })
 
   // schermata di caricamento all'apertura: 'on' → 'leaving' (dissolvenza) → 'off'
   const [splash, setSplash] = useState('on')
@@ -43,29 +47,40 @@ export default function App() {
     }
   }, [])
 
-  // routine in corso: quando è iniziata, serie fatte e livello di partenza (per i complimenti)
+  // allenamento in corso: elenco esercizi, quando è iniziato, serie/kg fatti, livello di partenza
   const [session, setSession] = useState(null)
-  // from = da quale esercizio partire (0 = il primo)
-  const startRoutine = (from = 0) => {
-    setSession({ startedAt: Date.now(), sets: 0, exercises: 0, levelBefore: info.level, stageBefore: info.stageIndex })
+  const startSession = (list, from, isRoutine) => {
+    setSession({
+      list,
+      isRoutine,
+      startedAt: Date.now(),
+      sets: 0,
+      kg: 0,
+      exercises: 0,
+      levelBefore: info.level,
+    })
     setScreen({ name: 'exercise', step: from })
   }
+  // routine di oggi (from = da quale esercizio partire) o un esercizio solo dalla libreria
+  const startRoutine = (from = 0) => startSession(routine, from, true)
+  const startSingle = (id) => startSession([id], 0, false)
 
-  // esercizio completato: +1 ai progressi e passa al prossimo (o ai complimenti a fine routine)
-  const completeStep = (step, setsDone) => {
-    setDone((d) => d + 1)
-    const sets = session.sets + setsDone
-    const exercises = session.exercises + 1
-    setSession({ ...session, sets, exercises })
-    if (step + 1 < ROUTINE.length) {
+  // esercizio completato: +1 XP e passa al prossimo (o ai complimenti alla fine)
+  const completeStep = (step, setsDone, kgDone) => {
+    progress.addXp(1)
+    const next = { ...session, sets: session.sets + setsDone, kg: session.kg + kgDone, exercises: session.exercises + 1 }
+    setSession(next)
+    if (step + 1 < session.list.length) {
       setScreen({ name: 'exercise', step: step + 1 })
-    } else {
-      const seconds = (Date.now() - session.startedAt) / 1000
-      setScreen({ name: 'congrats', summary: { ...session, sets, seconds, exercises } })
+      return
     }
+    const seconds = (Date.now() - session.startedAt) / 1000
+    const { bonus, streak } = progress.finishWorkout({ ...next, seconds, routine: session.isRoutine })
+    setScreen({ name: 'congrats', summary: { ...next, seconds, bonus, streak } })
   }
 
-  const body = { muscle: info.stage.muscle, legendary: !!info.stage.legendary }
+  // il corpo dell'eroe segue la forma "mostrata" (una forma nuova arriva dopo 12 ore)
+  const body = { muscle: progress.stage.muscle, legendary: !!progress.stage.legendary }
 
   return (
     <div className="app">
@@ -73,14 +88,19 @@ export default function App() {
         <Home
           colors={colors}
           wardrobe={wardrobe}
-          info={info}
+          progress={progress}
+          body={body}
+          routine={routine}
           plans={plans}
           theme={theme}
           onToggleTheme={toggleTheme}
-          onCustomize={() => setScreen({ name: 'customize' })}
-          onStartRoutine={() => setScreen({ name: 'preview' })}
+          onCustomize={() => go('customize')}
+          onStartRoutine={() => go('preview')}
+          onTab={go}
         />
       )}
+      {screen.name === 'library' && <Library plans={plans} onPick={startSingle} onTab={go} />}
+      {screen.name === 'profile' && <Profile progress={progress} onTab={go} />}
       {screen.name === 'customize' && (
         <Customize
           colors={colors}
@@ -95,11 +115,14 @@ export default function App() {
           onDone={goHome}
         />
       )}
-      {screen.name === 'preview' && <RoutinePreview plans={plans} onBack={goHome} onStart={startRoutine} />}
+      {screen.name === 'preview' && (
+        <RoutinePreview list={routine} number={progress.routineIndex + 1} plans={plans} onBack={goHome} onStart={startRoutine} />
+      )}
       {screen.name === 'exercise' && (
         <Exercise
           // key: cambiando esercizio la schermata riparte da capo (scorrimento in alto)
           key={screen.step}
+          list={session.list}
           step={screen.step}
           colors={colors}
           wardrobe={wardrobe}
@@ -107,12 +130,12 @@ export default function App() {
           plans={plans}
           startedAt={session.startedAt}
           onPlan={(id, plan) => setPlans((p) => ({ ...p, [id]: plan }))}
-          onBack={goHome}
-          onComplete={(setsDone) => completeStep(screen.step, setsDone)}
+          onBack={session.isRoutine ? goHome : () => go('library')}
+          onComplete={(setsDone, kgDone) => completeStep(screen.step, setsDone, kgDone)}
         />
       )}
       {screen.name === 'congrats' && (
-        <Congrats colors={colors} wardrobe={wardrobe} body={body} summary={screen.summary} info={info} onHome={goHome} />
+        <Congrats colors={colors} wardrobe={wardrobe} body={body} summary={screen.summary} progress={progress} onHome={goHome} />
       )}
       {splash !== 'off' && <Splash leaving={splash === 'leaving'} />}
     </div>
