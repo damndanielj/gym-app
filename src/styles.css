@@ -1350,7 +1350,8 @@ h2 {
 
 /* con il pulsante Personalizza a destra, i riquadri di destra scendono un po' */
 .home-side {
-  top: calc(44% - 62px);
+  top: auto;
+  bottom: calc(56% + 10px); /* sopra i riquadri di destra */
   right: 23px;
 }
 
@@ -1686,4 +1687,61 @@ h2 {
 .sheet-head:has(.radio-btn) h1 {
   flex: 1;
   text-align: center;
+}
+
+/* ---------- Scegli il tuo eroe ---------- */
+.sheet.hero-sheet {
+  flex: none;
+  max-height: 88%;
+}
+
+.hero-grid {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.hero-grid button {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  padding: 8px 6px 10px;
+  border-radius: 18px;
+  border: 1px solid var(--line);
+  background: var(--bg);
+  color: var(--text);
+}
+
+.hero-grid button.current {
+  border: 2px solid var(--accent-text);
+}
+
+.hero-grid img {
+  width: 100%;
+  aspect-ratio: 3 / 4;
+  object-fit: contain;
+  border-radius: 12px;
+  background: #fff;
+  margin-bottom: 6px;
+}
+
+.hero-grid strong {
+  font-size: 16px;
+}
+
+.hero-grid small {
+  font-size: 11px;
+  line-height: 1.25;
+  text-align: center;
+  color: var(--muted);
+}
+
+.hero-grid .current small {
+  color: var(--accent-text);
+  font-weight: 700;
 }

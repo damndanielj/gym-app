@@ -6,13 +6,13 @@ import ThoughtBubble from './ThoughtBubble.jsx'
 import Evolution from './Evolution.jsx'
 import Tabbar from './Tabbar.jsx'
 import { RadioButton } from './Radio.jsx'
-import { IconMoon, IconPalette, IconRotate, IconSun, IconWarning } from './Icons.jsx'
+import { IconMoon, IconPalette, IconRotate, IconSun, IconSwap, IconWarning } from './Icons.jsx'
 import { getExercise, routineMinutes, formatKg } from '../config/exercises.js'
 import { REST_DAYS_ALLOWED } from '../config/progress.js'
 import useModelExists from '../hooks/useModelExists.js'
 import { minutesLabel } from '../hooks/useNow.js'
 
-export default function Home({ colors, wardrobe, progress, body, routine, plans, theme, onToggleTheme, onCustomize, onStartRoutine, onTab, radio, onRadio }) {
+export default function Home({ colors, wardrobe, progress, body, routine, plans, theme, onToggleTheme, onCustomize, onStartRoutine, onTab, radio, onRadio, onHeroes }) {
   const [showEvolution, setShowEvolution] = useState(false)
   const { info, stats, streak, idleDays, lostDays, pendingStage, pendingHours } = progress
   const names = routine.map((id) => getExercise(id).name)
@@ -81,14 +81,17 @@ export default function Home({ colors, wardrobe, progress, body, routine, plans,
         </span>
       </button>
 
-      {/* Personalizza: solo con il manichino */}
-      {customizable && (
-        <div className="home-side">
-          <button className="side-btn primary" onClick={onCustomize} aria-label="Personalizza il personaggio">
+      {/* Cambia eroe (sempre) e Personalizza (solo con il manichino) */}
+      <div className="home-side">
+        <button className="side-btn primary" onClick={onHeroes} aria-label="Scegli il tuo eroe">
+          <IconSwap />
+        </button>
+        {customizable && (
+          <button className="side-btn" onClick={onCustomize} aria-label="Personalizza il personaggio">
             <IconPalette />
           </button>
-        </div>
-      )}
+        )}
+      </div>
 
       {/* In basso: avvisi, routine di oggi e navigazione */}
       <div className="home-bottom">

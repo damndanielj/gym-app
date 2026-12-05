@@ -1,14 +1,16 @@
 // Controlla se il file del modello esiste, senza scaricarlo (richiesta "HEAD").
 // Risultato: 'checking' (sto controllando) | 'yes' (c'è) | 'no' (manca: usa il manichino)
 import { useEffect, useState } from 'react'
-import { MODEL_URL } from '../config/characterParts.js'
+import { useHeroModelUrl } from '../config/heroes.js'
 
 export default function useModelExists() {
+  const url = useHeroModelUrl() // modello dell'eroe scelto
   const [status, setStatus] = useState('checking')
 
   useEffect(() => {
     let cancelled = false
-    fetch(MODEL_URL, { method: 'HEAD', cache: 'no-store' })
+    setStatus('checking')
+    fetch(url, { method: 'HEAD', cache: 'no-store' })
       .then((res) => {
         // Alcuni server, se il file manca, rispondono con la pagina HTML dell'app invece di un errore:
         // per questo controlliamo anche che la risposta NON sia una pagina HTML.
@@ -20,7 +22,7 @@ export default function useModelExists() {
     return () => {
       cancelled = true
     }
-  }, [])
+  }, [url])
 
   return status
 }

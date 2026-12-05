@@ -8,7 +8,8 @@ import { useEffect, useMemo, useRef } from 'react'
 import { useFrame } from '@react-three/fiber'
 import { useGLTF, useAnimations } from '@react-three/drei'
 import { Box3, Vector3 } from 'three'
-import { IDLE_ANIMATION_NAMES, MODEL_URL } from '../config/characterParts.js'
+import { IDLE_ANIMATION_NAMES } from '../config/characterParts.js'
+import { useHeroModelUrl } from '../config/heroes.js'
 import { findPartId } from './findPart.js'
 import { getPose, repProgress } from './poses.js'
 import { findBones, captureRest, resetRest, applyPose } from './glbRig.js'
@@ -35,7 +36,7 @@ export default function GlbCharacter({
   legendary = false,
 }) {
   // useGLTF scarica e legge il file. Mentre carica, React mostra la schermata di attesa.
-  const { scene, animations } = useGLTF(MODEL_URL)
+  const { scene, animations } = useGLTF(useHeroModelUrl())
   const group = useRef()
   const root = useRef()
   const aura = useRef()

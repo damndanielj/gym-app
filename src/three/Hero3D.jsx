@@ -9,6 +9,7 @@ import ErrorBoundary from './ErrorBoundary.jsx'
 import LoadingOverlay from '../screens/LoadingOverlay.jsx'
 import useModelExists from '../hooks/useModelExists.js'
 import { PARTS } from '../config/characterParts.js'
+import { useHeroModelUrl } from '../config/heroes.js'
 
 // exercise / moving / tempo: movimento dell'esercizio da mostrare (vedi three/poses.js)
 // fixedP: posa ferma a un punto preciso del movimento (0…1), usato dal laboratorio pose
@@ -27,6 +28,7 @@ export default function Hero3D({
   children,
 }) {
   const modelStatus = useModelExists() // 'checking' | 'yes' | 'no'
+  const modelUrl = useHeroModelUrl() // cambiando eroe, il personaggio 3D riparte da capo (key)
   const [loadError, setLoadError] = useState(false)
   const [missingParts, setMissingParts] = useState([])
 
@@ -56,7 +58,7 @@ export default function Hero3D({
       <CharacterViewer focus={focus} faceZoom={faceZoom}>
         {modelStatus === 'no' && mannequin}
         {modelStatus === 'yes' && (
-          <ErrorBoundary fallback={mannequin} onError={() => setLoadError(true)}>
+          <ErrorBoundary key={modelUrl} fallback={mannequin} onError={() => setLoadError(true)}>
             <Suspense fallback={null}>
               <GlbCharacter
                 colors={colors}

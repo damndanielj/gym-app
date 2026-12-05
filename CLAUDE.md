@@ -112,6 +112,7 @@ vite.config.js              React + PWA; base './' per funzionare anche in sotto
 | `gymapp.history` | allenamenti fatti: data, secondi, kg sollevati, esercizi, serie (ultimi 300) |
 | `gymapp.routineIndex` | numero della prossima routine (+1 a ogni routine finita) |
 | `gymapp.form` | forma mostrata e da quando ne è stata raggiunta una nuova (attesa di 12 ore) |
+| `gymapp.hero` | eroe scelto (id di config/heroes.js) |
 | `gymapp.radio` | ultima stazione radio scelta |
 | `gymapp.decay` | livelli già tolti per l'ultima pausa (così non si tolgono due volte) |
 
@@ -166,6 +167,16 @@ il personaggio l'animazione si ferma. In Home, avvicinandosi con lo zoom il punt
 - In "pronto" e durante la serie l'eroe si muove; durante il recupero sta fermo.
 - I timer usano `Date.now()` (non un contatore): restano giusti anche se il telefono va in pausa.
   A fine recupero parte da sola la serie dopo, con una vibrazione dove supportata (Android).
+
+## Scelta dell'eroe
+
+- `config/heroes.js`: elenco degli eroi (nome, look, file del modello in `public/models/`,
+  miniatura in `public/hero/pick-*.webp`). Ora: Kai (`character.glb`), Leo (`hero-tuta.glb`,
+  tuta verde), Dre (`hero-lottatore.glb`, body nero e azzurro).
+- In Home il pulsante verde a destra apre "Scegli il tuo eroe"; la scelta vale in tutta l'app
+  (contesto React `HeroModelContext`) ed è salvata in `gymapp.hero`. Livello e progressi non cambiano.
+- Ogni eroe è fatto come il primo (immagine in posa A → Meshy con scheletro → texture 1024 px)
+  e si muove con le stesse pose.
 
 ## L'eroe 3D (public/models/character.glb)
 
@@ -256,8 +267,8 @@ GitHub Pages) oppure in locale su `localhost` con `npm run preview`.
 
 L'anteprima di claude.ai non accetta file `.glb`: per lei si fa una build a parte con il modello in
 formato glTF JSON (stesso modello, dati dentro il file):
-`VITE_MODEL_FILE=character.json npx vite build --outDir <cartella>` e poi si converte
-`character.glb` → `models/character.json` (buffer incorporato in base64). L'app vera usa il `.glb`.
+`VITE_MODEL_EXT=json npx vite build --outDir <cartella>` e poi si converte ogni `<eroe>.glb` →
+`models/<eroe>.json` (buffer incorporato in base64). L'app vera usa i `.glb`.
 
 La build (`dist/`) funziona anche dentro una sottocartella grazie a `base: './'`. L'anteprima
 condivisa come pagina claude.ai è solo per guardarla: lì il service worker non è attivo.

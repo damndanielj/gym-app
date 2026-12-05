@@ -11,6 +11,7 @@ import Splash from './screens/Splash.jsx'
 import Library from './screens/Library.jsx'
 import Profile from './screens/Profile.jsx'
 import Radio from './screens/Radio.jsx'
+import HeroPicker from './screens/HeroPicker.jsx'
 import useSavedColors from './hooks/useSavedColors.js'
 import useLocalState from './hooks/useLocalState.js'
 import useTheme from './hooks/useTheme.js'
@@ -18,6 +19,7 @@ import useProgress from './hooks/useProgress.js'
 import useRadio from './hooks/useRadio.js'
 import { DEFAULT_WARDROBE, isValidWardrobe } from './config/wardrobe.js'
 import { routineFor } from './config/exercises.js'
+import { HEROES, HeroModelContext, heroModelUrl } from './config/heroes.js'
 
 const isObject = (v) => v && typeof v === 'object' && !Array.isArray(v)
 
@@ -36,6 +38,9 @@ export default function App() {
   const radio = useRadio()
   const [showRadio, setShowRadio] = useState(false)
   const openRadio = () => setShowRadio(true)
+  // eroe scelto (i modelli 3D sono in config/heroes.js)
+  const [heroId, setHeroId] = useLocalState('gymapp.hero', HEROES[0].id, (v) => HEROES.some((h) => h.id === v))
+  const [showHeroes, setShowHeroes] = useState(false)
 
   // schermata attuale: home | customize | preview | exercise (step) | congrats | library | profile
   const [screen, setScreen] = useState({ name: 'home' })
@@ -89,6 +94,7 @@ export default function App() {
   const body = { muscle: progress.stage.muscle, legendary: !!progress.stage.legendary }
 
   return (
+    <HeroModelContext.Provider value={heroModelUrl(heroId)}>
     <div className="app">
       {screen.name === 'home' && (
         <Home
@@ -105,6 +111,7 @@ export default function App() {
           onTab={go}
           radio={radio}
           onRadio={openRadio}
+          onHeroes={() => setShowHeroes(true)}
         />
       )}
       {screen.name === 'library' && <Library plans={plans} onPick={startSingle} onTab={go} />}
@@ -147,8 +154,19 @@ export default function App() {
       {screen.name === 'congrats' && (
         <Congrats colors={colors} wardrobe={wardrobe} body={body} summary={screen.summary} progress={progress} onHome={goHome} />
       )}
+      {showHeroes && (
+        <HeroPicker
+          current={heroId}
+          onPick={(id) => {
+            setHeroId(id)
+            setShowHeroes(false)
+          }}
+          onClose={() => setShowHeroes(false)}
+        />
+      )}
       {showRadio && <Radio radio={radio} onClose={() => setShowRadio(false)} />}
       {splash !== 'off' && <Splash leaving={splash === 'leaving'} />}
     </div>
+    </HeroModelContext.Provider>
   )
 }

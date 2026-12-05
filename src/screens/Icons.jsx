@@ -97,3 +97,9 @@ export const IconRadio = () => (
     <circle cx="10.5" cy="14" r="2" />
   </svg>
 )
+export const IconSwap = () => (
+  <svg {...base}>
+    <circle cx="9" cy="7" r="3" />
+    <path d="M3 20v-1a5 5 0 0 1 5-5h2M16 11l3 3-3 3M22 14h-6" />
+  </svg>
+)
