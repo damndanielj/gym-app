@@ -7,7 +7,7 @@ export default function Splash({ leaving }) {
       {/* lo stesso logo dell'icona dell'app (public/icons/icon-192.png) */}
       <img className="splash-logo" src={`${import.meta.env.BASE_URL}icons/icon-192.png`} alt="" />
       <h1>
-        Gym <span>App</span>
+        Momen<span>tum</span>
       </h1>
       <div className="load-bar" aria-hidden="true">
         <span />

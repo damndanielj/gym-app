@@ -1,6 +1,6 @@
-# Gym App — istruzioni del progetto
+# Momentum — istruzioni del progetto
 
-App web per la palestra, pensata prima di tutto per il telefono e installabile come PWA.
+**Momentum**: app web per la palestra, pensata prima di tutto per il telefono e installabile come PWA.
 Schermate: **Home** (personaggio 3D a tutto schermo con nuvoletta di frasi, 4 riquadri ai bordi con
 streak/forza/tempo medio/allenamenti e routine di 5 esercizi che cambia ogni volta), **Esercizi** (libreria
 di 39 esercizi per gruppo muscolare, ognuno si può fare da solo), **Profilo** (andamento con grafici),

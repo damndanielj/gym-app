@@ -15,8 +15,8 @@ export default defineConfig({
       registerType: 'autoUpdate',
       includeAssets: ['icons/apple-touch-icon.png', 'icons/favicon-32.png'],
       manifest: {
-        name: 'Gym App',
-        short_name: 'Gym',
+        name: 'Momentum',
+        short_name: 'Momentum',
         description: 'Il tuo personaggio 3D per allenarti in palestra',
         lang: 'it',
         start_url: './',
