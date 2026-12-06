@@ -1290,20 +1290,12 @@ h2 {
   pointer-events: none;
 }
 
+/* logo uguale all'icona dell'app: fondo nero anche nel tema chiaro, così si riconosce sempre */
 .splash-logo {
-  width: 84px;
-  height: 84px;
-  border-radius: 26px;
-  display: grid;
-  place-items: center;
-  background: var(--accent);
-  color: var(--on-accent);
+  width: 96px;
+  height: 96px;
+  border-radius: 22px;
   box-shadow: 0 0 40px var(--aura);
-}
-
-.splash-logo svg {
-  width: 44px;
-  height: 44px;
 }
 
 .splash h1 {

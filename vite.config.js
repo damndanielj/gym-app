@@ -13,7 +13,7 @@ export default defineConfig({
     VitePWA({
       // quando pubblichi una nuova versione, l'app si aggiorna da sola al riavvio
       registerType: 'autoUpdate',
-      includeAssets: ['icons/apple-touch-icon.png'],
+      includeAssets: ['icons/apple-touch-icon.png', 'icons/logo.svg', 'icons/favicon-32.png'],
       manifest: {
         name: 'Gym App',
         short_name: 'Gym',
@@ -23,8 +23,8 @@ export default defineConfig({
         scope: './',
         display: 'standalone', // si apre a schermo intero, senza la barra del browser
         orientation: 'portrait',
-        background_color: '#14100d',
-        theme_color: '#14100d',
+        background_color: '#08090a',
+        theme_color: '#08090a',
         icons: [
           { src: 'icons/icon-192.png', sizes: '192x192', type: 'image/png' },
           { src: 'icons/icon-512.png', sizes: '512x512', type: 'image/png' },

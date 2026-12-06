@@ -7,6 +7,9 @@
     <meta name="theme-color" content="#08090a" />
     <!-- icona per iPhone/iPad (Safari non usa quelle del manifest) -->
     <link rel="apple-touch-icon" href="./icons/apple-touch-icon.png" />
+    <!-- icona nella scheda del browser -->
+    <link rel="icon" type="image/svg+xml" href="./icons/logo.svg" />
+    <link rel="icon" type="image/png" sizes="32x32" href="./icons/favicon-32.png" />
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
     <title>Gym App</title>
@@ -15,13 +18,13 @@
       .boot { position: fixed; inset: 0; display: flex; flex-direction: column; align-items: center;
         justify-content: center; gap: 10px; background: #08090a; color: #f2f5f2;
         font: 800 34px system-ui, -apple-system, sans-serif; }
-      .boot i { width: 84px; height: 84px; border-radius: 26px; background: #3dff7f; box-shadow: 0 0 40px rgba(61,255,127,.35); }
+      .boot img { width: 96px; height: 96px; border-radius: 22px; box-shadow: 0 0 40px rgba(61,255,127,.35); }
       .boot b { color: #3dff7f; }
     </style>
   </head>
   <body>
     <!-- React disegna tutta l'app dentro questo div -->
-    <div id="root"><div class="boot"><i></i><div>Gym <b>App</b></div></div></div>
+    <div id="root"><div class="boot"><img src="./icons/logo.svg" alt="" /><div>Gym <b>App</b></div></div></div>
     <script type="module" src="./src/main.jsx"></script>
   </body>
 </html>
