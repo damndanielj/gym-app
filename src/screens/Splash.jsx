@@ -4,8 +4,8 @@
 export default function Splash({ leaving }) {
   return (
     <div className={`splash ${leaving ? 'leaving' : ''}`} role="status" aria-label="Caricamento dell'app">
-      {/* lo stesso logo dell'icona dell'app (public/icons/logo.svg) */}
-      <img className="splash-logo" src={`${import.meta.env.BASE_URL}icons/logo.svg`} alt="" />
+      {/* lo stesso logo dell'icona dell'app (public/icons/icon-192.png) */}
+      <img className="splash-logo" src={`${import.meta.env.BASE_URL}icons/icon-192.png`} alt="" />
       <h1>
         Gym <span>App</span>
       </h1>

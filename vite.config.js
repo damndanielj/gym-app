@@ -13,7 +13,7 @@ export default defineConfig({
     VitePWA({
       // quando pubblichi una nuova versione, l'app si aggiorna da sola al riavvio
       registerType: 'autoUpdate',
-      includeAssets: ['icons/apple-touch-icon.png', 'icons/logo.svg', 'icons/favicon-32.png'],
+      includeAssets: ['icons/apple-touch-icon.png', 'icons/favicon-32.png'],
       manifest: {
         name: 'Gym App',
         short_name: 'Gym',

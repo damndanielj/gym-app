@@ -45,8 +45,8 @@ npm run preview      # prova la versione finale (service worker incluso) su http
 ```
 public/
   models/character.glb      ⭐ l'eroe 3D (generato con Higgsfield/Meshy, con scheletro); se manca → manichino
-  icons/                    ⭐ logo.svg (il logo: braccio con freccia) + icone PWA ricavate da lui
-                            (192, 512, maskable, apple-touch-icon 180, favicon-32)
+  icons/                    ⭐ il logo (braccio con freccia) in tutte le misure: 192, 512, maskable,
+                            apple-touch-icon 180, favicon-32
   hero/stage-1…5.webp       immagini delle 5 forme del personaggio (scheda Evoluzione)
 src/
   main.jsx                  avvio dell'app
@@ -95,13 +95,13 @@ vite.config.js              React + PWA; base './' per funzionare anche in sotto
 
 ## Logo e icona dell'app
 
-- Il logo è `public/icons/logo.svg` (vettore ridisegnato dall'icona scelta dall'utente): braccio
-  spigoloso con pugno e bicipite, l'avambraccio diventa una freccia che sale. Verde neon
-  su fondo nero. Forme piene e semplici, così si riconosce anche a 29 px e su fondi chiari.
+- Il logo è l'icona scelta dall'utente (braccio spigoloso con pugno e bicipite, l'avambraccio diventa
+  una freccia che sale), ricolorata in verde neon su nero con l'AI (Higgsfield nano_banana) senza
+  cambiarne la forma. Si riconosce anche a 29 px e su fondi chiari.
 - È uguale ovunque: icona sul telefono, scheda del browser, avvio (index.html) e Splash.jsx.
   Il fondo resta nero anche nel tema chiaro.
-- Se cambi `logo.svg`, rigenera i PNG alle stesse misure. La versione maskable (Android) ha il disegno
-  ridotto all'84% al centro, perché Android può ritagliare l'icona a cerchio.
+- Per cambiarlo, rigenera i PNG alle stesse misure da un'immagine 1024 px. La versione maskable (Android)
+  ha il disegno ridotto all'80% al centro, perché Android può ritagliare l'icona a cerchio.
 
 ## Regole di layout per il telefono
 
